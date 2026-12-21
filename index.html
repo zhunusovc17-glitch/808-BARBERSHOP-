@@ -146,7 +146,7 @@ async function loadAccount(user) {
   if(!profile) throw new Error('Профиль не найден. Обнови страницу или обратись к администратору.');
   $('welcomeText').textContent='Привет, '+profile.full_name+'!';
   $('bonusBalance').textContent=(profile.bonus_balance||0).toLocaleString('ru-RU')+' ₸';
-  const {data:items,error:historyError}=await supabase.from('bonus_transactions').select('id,operation,amount,description,created_at').eq('client_id',profile.id).order('created_at',{ascending:false}).limit(20);
+  const {data:items,error:historyError}=await supabase.from('bonus_transactions').select('operation,amount,description,created_at').eq('client_id',profile.id).order('created_at',{ascending:false}).limit(20);
   if(historyError) throw historyError;
   $('history').innerHTML='';
   if(!items?.length) $('history').innerHTML='<p class="small">Пока операций нет.</p>';
