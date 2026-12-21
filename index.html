@@ -54,7 +54,8 @@ a{color:#fff}
 <section id="authView" class="card">
 <h1>Бонусная программа</h1>
 <p>Создай аккаунт 808 BARBERSHOP, получай 10% бонусами с каждой оплаты и используй их для следующих визитов.</p>
-<button id="demoButton" class="secondary" type="button">ПОСМОТРЕТЬ ДЕМО КЛИЕНТА</button>
+<button id="demoButton" class="secondary" type="button">ДЕМО ЛИЧНОГО КАБИНЕТА КЛИЕНТА</button>
+<button id="demoAdminButton" class="secondary" type="button">ДЕМО ПАНЕЛИ АДМИНИСТРАТОРА</button>
 <div class="tabs">
 <button id="registerTab" class="active" type="button">РЕГИСТРАЦИЯ</button>
 <button id="loginTab" class="secondary" type="button">ВОЙТИ</button>
@@ -112,7 +113,7 @@ a{color:#fff}
 <p>Клиенты и бонусные операции.</p>
 <div id="adminMessage" class="msg"></div>
 <div id="clientList"></div>
-<button id="backAccount" class="secondary" type="button">В ЛИЧНЫЙ КАБИНЕТ</button>
+<button id="backAccount" class="secondary" type="button">ВЫЙТИ ИЗ АДМИН-ПАНЕЛИ</button>
 </div>
 </section>
 
@@ -126,6 +127,30 @@ a{color:#fff}
 <div class="transaction"><div class="row"><strong>Списание</strong><span>-500 ₸</span></div><div class="small">15.12.2026 · Оплата визита</div></div>
 <div class="transaction"><div class="row"><strong>Начисление</strong><span>+1 950 ₸</span></div><div class="small">10.12.2026 · Стрижка и борода</div></div>
 <button id="closeDemo" class="secondary" type="button">ВЕРНУТЬСЯ</button></div></section>
+
+
+<section id="adminDemoView" class="hidden">
+<div class="card">
+<div class="row"><h1>Демо администратора</h1><span class="pill">DEMO · БЕЗ БАЗЫ</span></div>
+<p>Пример управления бонусной программой. Все клиенты и операции ниже вымышленные. Начисления и списания здесь только демонстрационные — реальные данные не меняются.</p>
+<div class="stats">
+<div class="stat"><strong id="demoClientCount">3</strong><span>КЛИЕНТОВ</span></div>
+<div class="stat"><strong id="demoBonusTotal">8 250 ₸</strong><span>БОНУСНЫЙ БАЛАНС</span></div>
+</div>
+</div>
+<div class="card">
+<h2>Клиенты</h2>
+<div id="demoAdminClients"></div>
+</div>
+<div class="card">
+<h2>Последние операции</h2>
+<div id="adminDemoMessage" class="msg" role="status"></div><div id="demoAdminHistory">
+<div class="transaction"><div class="row"><strong>Александр · Начисление</strong><span>+1 000 ₸</span></div><div class="small">Демонстрационная операция</div></div>
+<div class="transaction"><div class="row"><strong>Данияр · Списание</strong><span>-500 ₸</span></div><div class="small">Демонстрационная операция</div></div>
+</div>
+<button id="closeAdminDemo" class="secondary" type="button">ВЕРНУТЬСЯ НА ГЛАВНУЮ</button>
+</div>
+</section>
 
 <footer>10% бонусами с каждой оплаты<br>Используй до 50% стоимости услуги<br><br>808 BARBERSHOP © 2026</footer>
 </main>
@@ -151,7 +176,7 @@ function normalizePhone(value) {
   return '+'+digits;
 }
 function show(view) {
-  ['authView','resetView','accountView','adminView','demoView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));
+  ['authView','resetView','accountView','adminView','demoView','adminDemoView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));
 }
 function setMode(next) {
   mode=next;
@@ -167,6 +192,35 @@ function setMode(next) {
   message('authMessage','');
 }
 $('demoButton').addEventListener('click',()=>show('demoView'));
+$('demoAdminButton').addEventListener('click',()=>show('adminDemoView'));
+$('closeAdminDemo').addEventListener('click',()=>show('authView'));
+const demoClients=[{name:'Александр',phone:'+7 701 111 22 33',balance:4250},{name:'Данияр',phone:'+7 777 222 33 44',balance:2500},{name:'Руслан',phone:'+7 707 333 44 55',balance:1500}];
+function renderDemoAdmin(){
+  const root=$('demoAdminClients'); root.innerHTML='';
+  demoClients.forEach((client,index)=>{
+    const item=document.createElement('div'); item.className='transaction';
+    const title=document.createElement('strong'); title.textContent=client.name+' · '+client.phone;
+    const bal=document.createElement('div'); bal.className='small'; bal.textContent='Баланс: '+client.balance.toLocaleString('ru-RU')+' ₸';
+    const amount=document.createElement('input'); amount.type='number'; amount.min='1'; amount.placeholder='Сумма услуги, ₸';
+    const earn=document.createElement('button'); earn.textContent='НАЧИСЛИТЬ 10% (ДЕМО)';
+    earn.addEventListener('click',()=>{
+      const service=Number(amount.value);
+      if(!Number.isInteger(service)||service<1){message('adminDemoMessage','Введи сумму услуги больше нуля.','error');return;}
+      const bonus=Math.floor(service*.1); client.balance+=bonus;
+      $('demoBonusTotal').textContent=demoClients.reduce((s,x)=>s+x.balance,0).toLocaleString('ru-RU')+' ₸';
+      bal.textContent='Баланс: '+client.balance.toLocaleString('ru-RU')+' ₸';
+      const line=document.createElement('div'); line.className='transaction';
+      const row=document.createElement('div'); row.className='row';
+      const label=document.createElement('strong'); label.textContent=client.name+' · Начисление';
+      const value=document.createElement('span'); value.textContent='+'+bonus.toLocaleString('ru-RU')+' ₸';
+      row.append(label,value); line.append(row);
+      const note=document.createElement('div'); note.className='small'; note.textContent='ДЕМО · 10% от '+service.toLocaleString('ru-RU')+' ₸'; line.append(note);
+      $('demoAdminHistory').prepend(line);
+    });
+    item.append(title,bal,amount,earn); root.append(item);
+  });
+}
+renderDemoAdmin();
 $('closeDemo').addEventListener('click',()=>show('authView'));
 $('registerTab').addEventListener('click',()=>setMode('register'));
 $('loginTab').addEventListener('click',()=>setMode('login'));
@@ -319,7 +373,7 @@ async function adminAction(fn,clientId,serviceAmount,bonusAmount,staffId) {
   message('adminMessage','Операция выполнена.','success'); await loadAdmin();
 }
 $('logoutButton').addEventListener('click',async()=>{await supabase.auth.signOut();currentUser=null;show('authView');setMode('login');});
-$('backAccount').addEventListener('click',()=>show('accountView'));
+$('backAccount').addEventListener('click',async()=>{await supabase.auth.signOut();currentUser=null;show('authView');setMode('login');});
 
 supabase.auth.onAuthStateChange(async(event,session)=>{
   if(event==='PASSWORD_RECOVERY') { show('resetView'); return; }
