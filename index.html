@@ -192,7 +192,7 @@ async function loadAccount(user) {
   currentUser=user;
   const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
   if(role?.role==='admin') { await loadAdmin(); return; }
-  const {data:profile,error}=await supabase.from('clients').select('id,full_name,phone,bonus_balance').eq('auth_user_id',user.id).maybeSingle();
+  const {data:profile,error}=await supabase.from('clients').select('id,full_name,phone,bonus_balance').or('user_id.eq.'+user.id+',auth_user_id.eq.'+user.id).maybeSingle();
   if(error) throw error;
   if(!profile) throw new Error('Профиль не найден. Обнови страницу или обратись к администратору.');
   $('welcomeText').textContent='Привет, '+profile.full_name+'!';
@@ -212,10 +212,6 @@ async function loadAccount(user) {
     $('history').appendChild(div);
   });
   show('accountView');
-  const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
-  if(role?.role==='admin') {
-    if(!$('openAdminButton')) { const b=document.createElement('button'); b.id='openAdminButton'; b.type='button'; b.textContent='ОТКРЫТЬ АДМИН-ПАНЕЛЬ'; b.className='secondary'; b.addEventListener('click',loadAdmin); $('accountView').querySelector('.card').appendChild(b); }
-  }
 }
 
 $('authForm').addEventListener('submit',async event=>{
