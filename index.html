@@ -54,6 +54,7 @@ a{color:#fff}
 <section id="authView" class="card">
 <h1>Бонусная программа</h1>
 <p>Создай аккаунт 808 BARBERSHOP, получай 10% бонусами с каждой оплаты и используй их для следующих визитов.</p>
+<button id="demoButton" class="secondary" type="button">ПОСМОТРЕТЬ ДЕМО КЛИЕНТА</button>
 <div class="tabs">
 <button id="registerTab" class="active" type="button">РЕГИСТРАЦИЯ</button>
 <button id="loginTab" class="secondary" type="button">ВОЙТИ</button>
@@ -115,6 +116,17 @@ a{color:#fff}
 </div>
 </section>
 
+<section id="demoView" class="hidden">
+<div class="card"><div class="row"><h1>Демо личного кабинета</h1><span class="pill">DEMO</span></div>
+<p>Пример кабинета клиента. Данные вымышленные — настоящая база не изменяется.</p>
+<div class="stats"><div class="stat"><strong>2 450 ₸</strong><span>ТВОИ БОНУСЫ</span></div><div class="stat"><strong>10%</strong><span>НАЧИСЛЕНИЕ С ОПЛАТЫ</span></div></div>
+<p class="small" style="margin:14px 0 0">Бонусами можно оплатить до 50% стоимости услуги.</p></div>
+<div class="card"><h2>История бонусов</h2>
+<div class="transaction"><div class="row"><strong>Начисление</strong><span>+1 000 ₸</span></div><div class="small">20.12.2026 · Стрижка</div></div>
+<div class="transaction"><div class="row"><strong>Списание</strong><span>-500 ₸</span></div><div class="small">15.12.2026 · Оплата визита</div></div>
+<div class="transaction"><div class="row"><strong>Начисление</strong><span>+1 950 ₸</span></div><div class="small">10.12.2026 · Стрижка и борода</div></div>
+<button id="closeDemo" class="secondary" type="button">ВЕРНУТЬСЯ</button></div></section>
+
 <footer>10% бонусами с каждой оплаты<br>Используй до 50% стоимости услуги<br><br>808 BARBERSHOP © 2026</footer>
 </main>
 
@@ -139,7 +151,7 @@ function normalizePhone(value) {
   return '+'+digits;
 }
 function show(view) {
-  ['authView','resetView','accountView','adminView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));
+  ['authView','resetView','accountView','adminView','demoView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));
 }
 function setMode(next) {
   mode=next;
@@ -154,6 +166,8 @@ function setMode(next) {
   $('password').autocomplete=mode==='register'?'new-password':'current-password';
   message('authMessage','');
 }
+$('demoButton').addEventListener('click',()=>show('demoView'));
+$('closeDemo').addEventListener('click',()=>show('authView'));
 $('registerTab').addEventListener('click',()=>setMode('register'));
 $('loginTab').addEventListener('click',()=>setMode('login'));
 $('forgotPassword').addEventListener('click',async()=>{
@@ -176,6 +190,8 @@ $('resetForm').addEventListener('submit',async event=>{
 
 async function loadAccount(user) {
   currentUser=user;
+  const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+  if(role?.role==='admin') { await loadAdmin(); return; }
   const {data:profile,error}=await supabase.from('clients').select('id,full_name,phone,bonus_balance').eq('auth_user_id',user.id).maybeSingle();
   if(error) throw error;
   if(!profile) throw new Error('Профиль не найден. Обнови страницу или обратись к администратору.');
@@ -236,13 +252,16 @@ async function loadAdmin() {
   show('adminView'); message('adminMessage','Загружаем клиентов и мастеров…');
   const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
   if(role?.role!=='admin') { message('adminMessage','Нет прав администратора.','error'); return; }
-  const [{data:clients,error},{data:staff, error:staffError}]=await Promise.all([
-    supabase.from('clients').select('id,full_name,phone,bonus_balance').order('full_name'),
-    supabase.from('staff').select('id,full_name').eq('active',true).order('full_name')
+  const [{data:clients,error},{data:staff,error:staffError},{data:transactions,error:txError}]=await Promise.all([
+    supabase.from('clients').select('id,full_name,phone,bonus_balance,created_at').order('full_name'),
+    supabase.from('staff').select('id,full_name').eq('active',true).order('full_name'),
+    supabase.from('bonus_transactions').select('id,client_id,amount,operation,description,created_at,staff_id').order('created_at',{ascending:false}).limit(100)
   ]);
-  if(error || staffError) { message('adminMessage',(error||staffError).message,'error'); return; }
-  message('adminMessage','Клиентов: '+clients.length,'success');
+  if(error || staffError || txError) { message('adminMessage',(error||staffError||txError).message,'error'); return; }
+  const totalBonus=clients.reduce((sum,x)=>sum+(x.bonus_balance||0),0);
+  message('adminMessage','Клиентов: '+clients.length+' · Активных мастеров: '+staff.length+' · Операций: '+transactions.length+' · Бонусный долг: '+totalBonus.toLocaleString('ru-RU')+' ₸','success');
   $('clientList').innerHTML='';
+  if(!clients.length) $('clientList').innerHTML='<p class="small">Пока нет зарегистрированных клиентов. После регистрации они появятся здесь автоматически.</p>';
   clients.forEach(client=>{
     const box=document.createElement('div'); box.className='transaction';
     const name=document.createElement('strong'); name.textContent=client.full_name+' · '+client.phone;
@@ -256,6 +275,10 @@ async function loadAdmin() {
     const redeem=document.createElement('button'); redeem.className='secondary'; redeem.textContent='СПИСАТЬ БОНУСЫ'; redeem.addEventListener('click',()=>adminAction('admin_redeem_bonus',client.id,Number(amount.value),Number(redeemAmount.value),master.value));
     box.append(name,balance,master,amount,earn,redeemAmount,redeem); $('clientList').appendChild(box);
   });
+  const history=document.createElement('div'); history.className='card'; history.innerHTML='<h2>Последние операции</h2>';
+  if(!transactions.length) history.innerHTML+='<p class="small">Операций пока нет.</p>';
+  transactions.forEach(t=>{ const cl=clients.find(x=>x.id===t.client_id); const line=document.createElement('div'); line.className='transaction'; const row=document.createElement('div'); row.className='row'; const title=document.createElement('strong'); title.textContent=(cl?.full_name||'Клиент')+' · '+(t.operation==='spend'?'Списание':t.operation==='expire'?'Сгорание':'Начисление'); const value=document.createElement('span'); value.textContent=(t.amount>0?'+':'')+t.amount.toLocaleString('ru-RU')+' ₸'; const date=document.createElement('div'); date.className='small'; date.textContent=new Date(t.created_at).toLocaleString('ru-RU')+(t.description?' · '+t.description:''); row.append(title,value); line.append(row,date); history.append(line); });
+  $('clientList').append(history);
 }
 async function adminAction(fn,clientId,serviceAmount,bonusAmount,staffId) {
   if(!Number.isInteger(serviceAmount)||serviceAmount<=0) { message('adminMessage','Укажи корректную сумму услуги.','error'); return; }
