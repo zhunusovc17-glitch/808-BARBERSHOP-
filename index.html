@@ -63,8 +63,8 @@ a{color:#fff}
 <label for="fullName">ТВОЁ ИМЯ</label>
 <input id="fullName" autocomplete="name" placeholder="Как к тебе обращаться">
 </div>
-<label for="phone">НОМЕР ТЕЛЕФОНА</label>
-<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 777 123 45 67" required>
+<label for="phone">ТЕЛЕФОН ИЛИ EMAIL</label>
+<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 777 123 45 67 или email@example.com" required>
 <label for="password">ПАРОЛЬ</label>
 <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов" required>
 <button id="submitAuth" type="submit">СОЗДАТЬ АККАУНТ</button>
@@ -163,8 +163,7 @@ async function loadAccount(user) {
   show('accountView');
   const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
   if(role?.role==='admin') {
-    const b=document.createElement('button'); b.type='button'; b.textContent='ОТКРЫТЬ АДМИН-ПАНЕЛЬ'; b.className='secondary';
-    b.addEventListener('click',loadAdmin); $('accountView').querySelector('.card').appendChild(b);
+    if(!$('openAdminButton')) { const b=document.createElement('button'); b.id='openAdminButton'; b.type='button'; b.textContent='ОТКРЫТЬ АДМИН-ПАНЕЛЬ'; b.className='secondary'; b.addEventListener('click',loadAdmin); $('accountView').querySelector('.card').appendChild(b); }
   }
 }
 
@@ -189,7 +188,7 @@ $('authForm').addEventListener('submit',async event=>{
       // The database trigger creates the loyalty profile automatically.
       await loadAccount(data.user);
     } else {
-      const {data,error}=await supabase.auth.signInWithPassword({phone,password});
+      const {data,error}=await supabase.auth.signInWithPassword(isEmail?{email:loginValue,password}:{phone,password});
       if(error) throw error;
       await loadAccount(data.user);
     }
