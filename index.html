@@ -314,8 +314,24 @@ supabase.auth.onAuthStateChange(async(event,session)=>{
     try { await loadAccount(session.user); } catch(e) { message('authMessage',e.message,'error'); }
   }
 });
-const {data:{session}}=await supabase.auth.getSession();
-if(session?.user) { try { await loadAccount(session.user); } catch(e) { show('authView'); message('authMessage',e.message,'error'); } }
+const recoveryHash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+const recoveryQuery = new URLSearchParams(window.location.search);
+const isRecoveryLink = recoveryHash.get('type') === 'recovery' || recoveryQuery.get('type') === 'recovery' || recoveryQuery.get('reset') === '1';
+const {data:{session},error:sessionError}=await supabase.auth.getSession();
+if(isRecoveryLink) {
+  show('resetView');
+  if(session?.user) {
+    message('resetMessage','Ссылка подтверждена. Введи новый пароль и нажми «Сохранить пароль».','success');
+  } else {
+    message('resetMessage','Не удалось подтвердить ссылку. Запроси новое письмо для смены пароля и открой самую последнюю ссылку.','error');
+  }
+} else if(session?.user) {
+  try { await loadAccount(session.user); }
+  catch(e) { show('authView'); message('authMessage',e.message,'error'); }
+} else if(sessionError) {
+  show('authView');
+  message('authMessage','Не удалось проверить вход. Обнови страницу и попробуй ещё раз.','error');
+}
 </script>
 </body>
 </html>
