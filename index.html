@@ -173,7 +173,7 @@ $('loginTab').addEventListener('click',()=>setMode('login'));
 $('forgotPassword').addEventListener('click',async()=>{
   const email=$('email').value.trim().toLowerCase();
   if(!email) { message('authMessage','Сначала введи email.','error'); return; }
-  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://808-barbershop.vercel.app/'});
   if(error) message('authMessage',error.message,'error');
   else message('authMessage','Отправил письмо для сброса пароля. Открой ссылку в письме, затем задай новый пароль.','success');
 });
