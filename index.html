@@ -63,8 +63,12 @@ a{color:#fff}
 <label for="fullName">ТВОЁ ИМЯ</label>
 <input id="fullName" autocomplete="name" placeholder="Как к тебе обращаться">
 </div>
-<label for="phone">ТЕЛЕФОН ИЛИ EMAIL</label>
-<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 777 123 45 67 или email@example.com" required>
+<div id="phoneField">
+<label for="phone">НОМЕР ТЕЛЕФОНА</label>
+<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 777 123 45 67">
+</div>
+<label for="email">EMAIL</label>
+<input id="email" type="email" autocomplete="email" placeholder="name@example.com" required>
 <label for="password">ПАРОЛЬ</label>
 <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов" required>
 <button id="submitAuth" type="submit">СОЗДАТЬ АККАУНТ</button>
@@ -128,6 +132,7 @@ function show(view) {
 function setMode(next) {
   mode=next;
   $('nameField').classList.toggle('hidden',mode==='login');
+  $('phoneField').classList.toggle('hidden',mode==='login');
   $('registerTab').classList.toggle('active',mode==='register');
   $('registerTab').classList.toggle('secondary',mode!=='register');
   $('loginTab').classList.toggle('active',mode==='login');
@@ -171,24 +176,25 @@ $('authForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const button=$('submitAuth'); button.disabled=true; message('authMessage','Подключаем аккаунт…');
   try {
-    const phone=normalizePhone($('phone').value.trim());
+    const email=$('email').value.trim().toLowerCase();
     const password=$('password').value;
-    if(!/^\+\d{10,15}$/.test(phone)) throw new Error('Проверь номер телефона. Укажи код страны, например +7.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Укажи корректный email.');
     if(password.length<6) throw new Error('Пароль должен содержать минимум 6 символов.');
     if(mode==='register') {
       const fullName=$('fullName').value.trim();
+      const phone=normalizePhone($('phone').value.trim());
       if(fullName.length<2) throw new Error('Введи имя.');
-      const {data,error}=await supabase.auth.signUp({phone,password,options:{data:{full_name:fullName}}});
+      if(!/^\+\d{10,15}$/.test(phone)) throw new Error('Укажи номер телефона с кодом страны, например +7.');
+      const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,phone}}});
       if(error) throw error;
       if(!data.user) throw new Error('Не удалось создать аккаунт.');
       if(!data.session) {
-        message('authMessage','Аккаунт создан. В настройках Supabase требуется отключить подтверждение телефона либо настроить SMS, чтобы завершить вход.','success');
+        message('authMessage','Аккаунт создан. Подтверди email по ссылке из письма, затем войди с email и паролем.','success');
         return;
       }
-      // The database trigger creates the loyalty profile automatically.
       await loadAccount(data.user);
     } else {
-      const {data,error}=await supabase.auth.signInWithPassword(isEmail?{email:loginValue,password}:{phone,password});
+      const {data,error}=await supabase.auth.signInWithPassword({email,password});
       if(error) throw error;
       await loadAccount(data.user);
     }
