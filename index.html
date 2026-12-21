@@ -186,8 +186,7 @@ $('authForm').addEventListener('submit',async event=>{
         message('authMessage','Аккаунт создан. В настройках Supabase требуется отключить подтверждение телефона либо настроить SMS, чтобы завершить вход.','success');
         return;
       }
-      const {error:profileError}=await supabase.from('loyalty_clients').upsert({user_id:data.user.id,full_name:fullName,phone},{onConflict:'user_id'});
-      if(profileError) throw profileError;
+      // The database trigger creates the loyalty profile automatically.
       await loadAccount(data.user);
     } else {
       const {data,error}=await supabase.auth.signInWithPassword({phone,password});
