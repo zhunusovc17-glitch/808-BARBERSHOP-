@@ -99,8 +99,12 @@ $('logoutButton').onclick=logout;$('adminLogout').onclick=logout;
 supabase.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')show('resetView')});
 const hash=new URLSearchParams(initialHash.replace(/^#/,''));
 const query=new URLSearchParams(location.search);
+(async()=>{
+try{
 const {data:{session},error}=await supabase.auth.getSession();
 if(hash.get('type')==='recovery'||query.get('type')==='recovery'||query.get('reset')==='1'){show('resetView');if(!session?.user)msg('resetMessage','Ссылка восстановления недействительна или устарела. Запроси новую.','error')}
 else if(session?.user){try{await loadAccount(session.user)}catch(e){show('authView');msg('authMessage',e.message,'error')}}
 else if(error)msg('authMessage',error.message,'error');
+}catch(e){show('authView');msg('authMessage','Ошибка запуска: '+(e.message||e),'error')}
+})();
 </script></body></html>
