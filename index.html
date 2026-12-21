@@ -198,28 +198,37 @@ $('authForm').addEventListener('submit',async event=>{
 });
 
 async function loadAdmin() {
-  show('adminView'); message('adminMessage','Загружаем клиентов…');
+  show('adminView'); message('adminMessage','Загружаем клиентов и мастеров…');
   const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
   if(role?.role!=='admin') { message('adminMessage','Нет прав администратора.','error'); return; }
-  const {data:clients,error}=await supabase.from('clients').select('id,full_name,phone,bonus_balance').order('full_name');
-  if(error) { message('adminMessage',error.message,'error'); return; }
+  const [{data:clients,error},{data:staff, error:staffError}]=await Promise.all([
+    supabase.from('clients').select('id,full_name,phone,bonus_balance').order('full_name'),
+    supabase.from('staff').select('id,full_name').eq('active',true).order('full_name')
+  ]);
+  if(error || staffError) { message('adminMessage',(error||staffError).message,'error'); return; }
   message('adminMessage','Клиентов: '+clients.length,'success');
   $('clientList').innerHTML='';
   clients.forEach(client=>{
     const box=document.createElement('div'); box.className='transaction';
     const name=document.createElement('strong'); name.textContent=client.full_name+' · '+client.phone;
     const balance=document.createElement('div'); balance.className='small'; balance.textContent='Баланс: '+(client.bonus_balance||0)+' ₸';
+    const master=document.createElement('select');
+    master.style.cssText='display:block;width:100%;padding:13px;margin-top:12px;background:#090909;color:white;border:1px solid #3a3a3a;border-radius:10px;font-size:14px';
+    staff.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.full_name;master.appendChild(o);});
     const amount=document.createElement('input'); amount.type='number'; amount.min='1'; amount.placeholder='Сумма услуги, ₸';
-    const earn=document.createElement('button'); earn.textContent='НАЧИСЛИТЬ 10%'; earn.addEventListener('click',()=>adminAction('admin_add_bonus',client.id,Number(amount.value),0));
+    const earn=document.createElement('button'); earn.textContent='НАЧИСЛИТЬ 10%'; earn.addEventListener('click',()=>adminAction('admin_earn_bonus',client.id,Number(amount.value),0,master.value));
     const redeemAmount=document.createElement('input'); redeemAmount.type='number'; redeemAmount.min='1'; redeemAmount.placeholder='Сколько бонусов списать';
-    const redeem=document.createElement('button'); redeem.className='secondary'; redeem.textContent='СПИСАТЬ БОНУСЫ'; redeem.addEventListener('click',()=>adminAction('admin_redeem_bonus',client.id,Number(amount.value),Number(redeemAmount.value)));
-    box.append(name,balance,amount,earn,redeemAmount,redeem); $('clientList').appendChild(box);
+    const redeem=document.createElement('button'); redeem.className='secondary'; redeem.textContent='СПИСАТЬ БОНУСЫ'; redeem.addEventListener('click',()=>adminAction('admin_redeem_bonus',client.id,Number(amount.value),Number(redeemAmount.value),master.value));
+    box.append(name,balance,master,amount,earn,redeemAmount,redeem); $('clientList').appendChild(box);
   });
 }
-async function adminAction(fn,userId,serviceAmount,bonusAmount) {
+async function adminAction(fn,clientId,serviceAmount,bonusAmount,staffId) {
   if(!Number.isInteger(serviceAmount)||serviceAmount<=0) { message('adminMessage','Укажи корректную сумму услуги.','error'); return; }
-  if(fn==='admin_redeem_loyalty_bonus'&&(!Number.isInteger(bonusAmount)||bonusAmount<=0)) { message('adminMessage','Укажи сумму списания.','error'); return; }
-  const {error}=await supabase.rpc(fn,{p_client_id:userId,p_service_amount:serviceAmount,...(fn==='admin_redeem_bonus'?{p_bonus_amount:bonusAmount}:{})});
+  if(fn==='admin_redeem_bonus'&&(!Number.isInteger(bonusAmount)||bonusAmount<=0)) { message('adminMessage','Укажи сумму списания.','error'); return; }
+  if(!staffId) { message('adminMessage','Нет активных мастеров.','error'); return; }
+  const args={p_client_id:clientId,p_service_amount:serviceAmount,p_staff_id:staffId};
+  if(fn==='admin_redeem_bonus') args.p_bonus_amount=bonusAmount;
+  const {error}=await supabase.rpc(fn,args);
   if(error) { message('adminMessage',error.message,'error'); return; }
   message('adminMessage','Операция выполнена.','success'); await loadAdmin();
 }
