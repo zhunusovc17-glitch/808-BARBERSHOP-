@@ -1,338 +1,102 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090909">
 <title>808 BARBERSHOP — Бонусная программа</title>
 <style>
-:root{color-scheme:dark;--bg:#090909;--panel:#151515;--line:#303030;--muted:#999;--white:#f5f5f5}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
-main{width:min(100% - 32px,480px);margin:0 auto;padding:34px 0 48px}
-header{text-align:center;padding:20px 0 30px}
-.logo{font-size:42px;font-weight:900;letter-spacing:9px;padding-left:9px}
-.sub{font-size:10px;letter-spacing:6px;color:#888;margin-top:5px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:23px;margin:0 0 16px}
-h1,h2,h3,p{margin-top:0}
-h1{font-size:23px;margin-bottom:8px}
-h2{font-size:19px;margin-bottom:8px}
-p{font-size:14px;color:#aaa;line-height:1.55;margin-bottom:18px}
-label{display:block;font-size:12px;color:#aaa;margin:14px 0 7px}
-input{display:block;width:100%;padding:15px;background:#090909;border:1px solid #3a3a3a;border-radius:10px;color:white;font-size:16px;outline:none}
-input:focus{border-color:#ddd}
-button{width:100%;padding:16px;border:0;border-radius:10px;background:#f3f3f3;color:#090909;font-weight:800;font-size:13px;letter-spacing:.5px;margin-top:13px;cursor:pointer}
-button.secondary{background:#242424;color:#fff;border:1px solid #414141}
-button.danger{background:#3a2020;color:#fff}
-button:disabled{opacity:.5;cursor:wait}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
-.tabs button{margin:0;background:#222;color:#aaa;border:1px solid #333}
-.tabs button.active{background:#f3f3f3;color:#090909}
-.hidden{display:none!important}
-.msg{font-size:13px;line-height:1.5;margin-top:13px;color:#ddd;overflow-wrap:anywhere}
-.msg.error{color:#ff9a9a}.msg.success{color:#a9e6b2}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.stat{background:#0c0c0c;border:1px solid #292929;border-radius:12px;padding:16px}
-.stat strong{display:block;font-size:25px;margin-bottom:5px}
-.stat span{font-size:11px;color:#999}
-.small{font-size:12px;color:#777}
-.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.row strong{font-size:14px}
-.transaction{padding:13px 0;border-bottom:1px solid #292929;font-size:13px}
-.transaction:last-child{border:0}
-.transaction span{color:#999}
-.pill{font-size:10px;border:1px solid #444;border-radius:30px;padding:5px 8px;color:#bbb}
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--line:#303030;--muted:#999;--white:#f5f5f5;--soft:#222}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}main{width:min(100% - 28px,1040px);margin:auto;padding:22px 0 48px}
+header{text-align:center;padding:14px 0 24px}.logo{font-size:40px;font-weight:900;letter-spacing:9px;padding-left:9px}.sub{font-size:10px;letter-spacing:6px;color:#888;margin-top:5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 14px}h1{font-size:23px;margin:0 0 8px}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}p{font-size:14px;color:#aaa;line-height:1.5;margin:0 0 16px}
+label{display:block;font-size:11px;color:#aaa;margin:12px 0 6px}input,select{display:block;width:100%;padding:13px;background:#090909;border:1px solid #3a3a3a;border-radius:9px;color:white;font-size:15px;outline:none;min-width:0}input:focus,select:focus{border-color:#ddd}
+button{padding:13px 15px;border:0;border-radius:9px;background:#f3f3f3;color:#090909;font-weight:800;font-size:12px;letter-spacing:.3px;cursor:pointer}button.secondary{background:#242424;color:#fff;border:1px solid #414141}button.danger{background:#442323;color:#fff;border:1px solid #633}button:disabled{opacity:.5;cursor:wait}
+form button{width:100%;margin-top:12px}.hidden{display:none!important}.msg{font-size:13px;line-height:1.5;margin-top:12px;color:#ddd;overflow-wrap:anywhere}.msg.error{color:#ff9a9a}.msg.success{color:#a9e6b2}.muted,.small{font-size:12px;color:#888}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}.stat{background:#0c0c0c;border:1px solid #292929;border-radius:11px;padding:14px}.stat strong{display:block;font-size:23px;margin-bottom:4px}.stat span{font-size:10px;color:#999}.pill{font-size:10px;border:1px solid #444;border-radius:30px;padding:5px 8px;color:#bbb}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#222;color:#aaa;border:1px solid #333}.tabs button.active{background:#f3f3f3;color:#090909}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:190px}.item{padding:14px 0;border-bottom:1px solid #292929}.item:last-child{border:0}.item strong{font-size:14px}.item .meta{font-size:12px;color:#999;margin-top:5px}.item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.item-actions button{flex:1}
+.tablewrap{overflow-x:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:11px 8px;border-bottom:1px solid #292929;white-space:nowrap}.table th{color:#999;font-weight:600}
 footer{text-align:center;color:#666;font-size:11px;line-height:1.8;padding:20px}
-a{color:#fff}
-@media(min-width:600px){main{padding-top:45px}}
+@media(max-width:650px){main{width:min(100% - 20px,1040px);padding-top:10px}.card{padding:16px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.logo{font-size:35px}.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{width:100%}}
 </style>
 </head>
-<body>
-<main>
+<body><main>
 <header><div class="logo">808</div><div class="sub">BARBERSHOP</div></header>
-
-<section id="authView" class="card">
-<h1>808 BARBERSHOP</h1>
-<p>Личный кабинет и бонусная программа 808 BARBERSHOP. Получай 10% бонусами с каждой оплаты и используй их для следующих визитов.</p>
-
-<div class="tabs">
-<button id="registerTab" class="active" type="button">РЕГИСТРАЦИЯ</button>
-<button id="loginTab" class="secondary" type="button">ВОЙТИ</button>
-</div>
+<section id="authView" class="card" style="max-width:470px;margin:0 auto 16px">
+<h1>808 BARBERSHOP</h1><p>Личный кабинет и бонусная программа. Получай 10% бонусами с каждой оплаты и используй их для следующих визитов.</p>
+<div class="tabs"><button id="registerTab" class="active" type="button">РЕГИСТРАЦИЯ</button><button id="loginTab" class="secondary" type="button">ВОЙТИ</button></div>
 <form id="authForm">
-<div id="nameField">
-<label for="fullName">ТВОЁ ИМЯ</label>
-<input id="fullName" autocomplete="name" placeholder="Как к тебе обращаться">
-</div>
-<div id="phoneField">
-<label for="phone">НОМЕР ТЕЛЕФОНА</label>
-<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 777 123 45 67">
-</div>
-<label for="email">EMAIL</label>
-<input id="email" type="email" autocomplete="email" placeholder="name@example.com" required>
-<label for="password">ПАРОЛЬ</label>
-<input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов" required>
-<button id="submitAuth" type="submit">СОЗДАТЬ АККАУНТ</button>
-<button id="forgotPassword" class="secondary hidden" type="button">ЗАБЫЛ ПАРОЛЬ?</button>
-</form>
-<div id="authMessage" class="msg" role="status"></div>
-</section>
-
-<section id="resetView" class="card hidden">
-<h1>Новый пароль</h1>
-<p>Придумай новый пароль для аккаунта 808 BARBERSHOP.</p>
-<form id="resetForm">
-<label for="newPassword">НОВЫЙ ПАРОЛЬ</label>
-<input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Минимум 6 символов" required>
-<button type="submit">СОХРАНИТЬ ПАРОЛЬ</button>
-</form>
-<div id="resetMessage" class="msg" role="status"></div>
-</section>
-
+<div id="nameField"><label for="fullName">ТВОЁ ИМЯ</label><input id="fullName" autocomplete="name" placeholder="Как к тебе обращаться"></div>
+<div id="phoneField"><label for="phone">НОМЕР ТЕЛЕФОНА</label><input id="phone" type="tel" autocomplete="tel" placeholder="+7 777 123 45 67"></div>
+<label for="email">EMAIL</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+<label for="password">ПАРОЛЬ</label><input id="password" type="password" minlength="6" autocomplete="new-password" placeholder="Минимум 6 символов" required>
+<button id="submitAuth" type="submit">СОЗДАТЬ АККАУНТ</button><button id="forgotPassword" class="secondary hidden" type="button">ЗАБЫЛ ПАРОЛЬ?</button>
+</form><div id="authMessage" class="msg" role="status"></div></section>
+<section id="resetView" class="card hidden" style="max-width:470px;margin:auto"><h1>Новый пароль</h1><p>Придумай новый пароль для аккаунта.</p><form id="resetForm"><label for="newPassword">НОВЫЙ ПАРОЛЬ</label><input id="newPassword" type="password" minlength="6" required><button>СОХРАНИТЬ ПАРОЛЬ</button></form><div id="resetMessage" class="msg"></div></section>
 <section id="accountView" class="hidden">
-<div class="card">
-<div class="row"><h1>Личный кабинет</h1><span class="pill">808 MEMBER</span></div>
-<p id="welcomeText">Рады видеть тебя снова.</p>
-<div class="stats">
-<div class="stat"><strong id="bonusBalance">0 ₸</strong><span>ТВОИ БОНУСЫ</span></div>
-<div class="stat"><strong>10%</strong><span>НАЧИСЛЕНИЕ С ОПЛАТЫ</span></div>
-</div>
-<p class="small" style="margin:14px 0 0">Бонусами можно оплатить до 50% стоимости услуги.</p>
-<button id="logoutButton" class="secondary" type="button">ВЫЙТИ ИЗ АККАУНТА</button>
-</div>
-<div class="card">
-<h2>История бонусов</h2>
-<div id="history"><p class="small">Пока операций нет.</p></div>
-</div>
-</section>
-
+<div class="card"><div class="row"><h1>Личный кабинет</h1><span class="pill">808 MEMBER</span></div><p id="welcomeText"></p><div class="stats"><div class="stat"><strong id="bonusBalance">0 ₸</strong><span>ТВОИ БОНУСЫ</span></div><div class="stat"><strong>10%</strong><span>НАЧИСЛЕНИЕ</span></div></div><p class="small">Бонусами можно оплатить до 50% стоимости услуги. Срок действия начисленных бонусов — 6 месяцев.</p><button id="logoutButton" class="secondary">ВЫЙТИ</button></div>
+<div class="card"><h2>История бонусов</h2><div id="clientHistory"><p class="small">Загрузка…</p></div></div></section>
 <section id="adminView" class="hidden">
-<div class="card">
-<div class="row"><h1>Панель администратора</h1><span class="pill">ADMIN</span></div>
-<p>Клиенты и бонусные операции.</p>
+<div class="card"><div class="row"><div><h1>Администрирование</h1><p style="margin:5px 0 0">808 BARBERSHOP · Управление салоном и бонусной программой</p></div><span class="pill">ADMIN</span></div>
+<div class="stats"><div class="stat"><strong id="statClients">0</strong><span>КЛИЕНТОВ</span></div><div class="stat"><strong id="statStaff">0</strong><span>МАСТЕРОВ</span></div><div class="stat"><strong id="statBonus">0 ₸</strong><span>БОНУСНЫЙ БАЛАНС</span></div></div>
+<div class="tabs" id="adminTabs"><button class="active" data-tab="clients">КЛИЕНТЫ</button><button data-tab="visit">ВИЗИТ / БОНУСЫ</button><button data-tab="services">УСЛУГИ</button><button data-tab="staff">МАСТЕРА</button><button data-tab="history">ИСТОРИЯ</button></div>
 <div id="adminMessage" class="msg"></div>
-<div id="clientList"></div>
-<button id="backAccount" class="secondary" type="button">ВЫЙТИ ИЗ АДМИН-ПАНЕЛИ</button>
-</div>
+<div id="tab-clients" class="adminTab"><div class="row"><h2>Клиенты</h2><button id="showAddClient" type="button">+ ДОБАВИТЬ</button></div>
+<div id="addClientForm" class="card hidden" style="background:#101010"><h3>Новый клиент</h3><form id="clientCreateForm"><div class="grid"><div><label>Имя и фамилия</label><input id="newClientName" required placeholder="Имя клиента"></div><div><label>Телефон</label><input id="newClientPhone" required placeholder="+7 777 123 45 67"></div></div><button>СОХРАНИТЬ КЛИЕНТА</button></form></div>
+<div class="toolbar"><input id="clientSearch" placeholder="Поиск по имени или телефону"></div><div id="clientsList"></div></div>
+<div id="tab-visit" class="adminTab hidden"><h2>Визит и бонусы</h2><p>Выбери клиента, услугу и мастера. Начисление — 10% от цены. Списание — максимум 50% цены услуги.</p>
+<form id="visitForm"><label>Клиент</label><select id="visitClient" required></select><div class="grid"><div><label>Услуга</label><select id="visitService" required></select></div><div><label>Мастер</label><select id="visitStaff" required></select></div></div>
+<div class="stats"><div class="stat"><strong id="visitPrice">—</strong><span>ЦЕНА УСЛУГИ</span></div><div class="stat"><strong id="visitEarn">—</strong><span>НАЧИСЛИТСЯ 10%</span></div><div class="stat"><strong id="visitMax">—</strong><span>МАКС. СПИСАНИЕ 50%</span></div></div>
+<label>Списать бонусов (оставь 0, если не списываем)</label><input id="visitRedeem" type="number" min="0" step="1" value="0"><p class="small" id="visitClientBalance">Баланс клиента: —</p><button id="visitSubmit">ПРОВЕСТИ ВИЗИТ И НАЧИСЛИТЬ БОНУСЫ</button></form></div>
+<div id="tab-services" class="adminTab hidden"><div class="row"><h2>Услуги и цены</h2><button id="showAddService" type="button">+ ДОБАВИТЬ</button></div><div id="addServiceForm" class="card hidden" style="background:#101010"><form id="serviceCreateForm"><label>Название услуги</label><input id="serviceName" required placeholder="Например, Мужская стрижка"><label>Цена, ₸</label><input id="servicePrice" type="number" min="1" required placeholder="10000"><button>СОХРАНИТЬ УСЛУГУ</button></form></div><div id="servicesList"></div></div>
+<div id="tab-staff" class="adminTab hidden"><div class="row"><h2>Мастера</h2><button id="showAddStaff" type="button">+ ДОБАВИТЬ</button></div><div id="addStaffForm" class="card hidden" style="background:#101010"><form id="staffCreateForm"><label>Имя мастера</label><input id="staffName" required placeholder="Имя мастера"><button>ДОБАВИТЬ МАСТЕРА</button></form></div><div id="staffList"></div></div>
+<div id="tab-history" class="adminTab hidden"><h2>История операций</h2><div class="toolbar"><input id="historySearch" placeholder="Поиск по клиенту / операции"></div><div id="adminHistory"></div></div>
+<div class="row" style="margin-top:18px"><span class="small">Данные обновляются из общей базы</span><button id="refreshAdmin" class="secondary">ОБНОВИТЬ</button><button id="adminLogout" class="secondary">ВЫЙТИ</button></div></div>
 </section>
-
-<footer>10% бонусами с каждой оплаты<br>Используй до 50% стоимости услуги<br><br>808 BARBERSHOP © 2026</footer>
+<footer>808 BARBERSHOP © 2026<br>10% бонусами с каждой оплаты · Используй до 50% стоимости услуги</footer>
 </main>
-
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const SUPABASE_URL = 'https://qyrljcrniuqzyrlndxta.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_bOcDsDTnaprF6MrBhDP0PA_KaLnRCrJ';
-const initialUrlHash = window.location.hash;
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-const $ = id => document.getElementById(id);
-let mode = 'register';
-let currentUser = null;
-
-function message(id, text, type='') {
-  const el=$(id); el.textContent=text; el.className='msg '+type;
-}
-function normalizePhone(value) {
-  let digits=value.replace(/\D/g,'');
-  if(digits.length===11 && digits[0]==='8') digits='7'+digits.slice(1);
-  if(digits.length===10) digits='7'+digits;
-  return '+'+digits;
-}
-function show(view) {
-  ['authView','resetView','accountView','adminView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));
-}
-function setMode(next) {
-  mode=next;
-  $('nameField').classList.toggle('hidden',mode==='login');
-  $('phoneField').classList.toggle('hidden',mode==='login');
-  $('registerTab').classList.toggle('active',mode==='register');
-  $('registerTab').classList.toggle('secondary',mode!=='register');
-  $('loginTab').classList.toggle('active',mode==='login');
-  $('loginTab').classList.toggle('secondary',mode!=='login');
-  $('submitAuth').textContent=mode==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';
-  $('forgotPassword').classList.toggle('hidden',mode!=='login');
-  $('password').autocomplete=mode==='register'?'new-password':'current-password';
-  message('authMessage','');
-}
-$('registerTab').addEventListener('click',()=>setMode('register'));
-$('loginTab').addEventListener('click',()=>setMode('login'));
-let recoveryTimer = null;
-function recoveryCooldown(seconds) {
-  const button=$('forgotPassword');
-  const until=Date.now()+seconds*1000;
-  localStorage.setItem('808_recovery_until',String(until));
-  if(recoveryTimer) clearInterval(recoveryTimer);
-  const tick=()=>{
-    const left=Math.ceil((Number(localStorage.getItem('808_recovery_until')||0)-Date.now())/1000);
-    if(left>0) {
-      button.disabled=true;
-      button.textContent='ПОВТОРИТЬ ЧЕРЕЗ '+left+' СЕК.';
-    } else {
-      button.disabled=false;
-      button.textContent='ЗАБЫЛ ПАРОЛЬ?';
-      localStorage.removeItem('808_recovery_until');
-      clearInterval(recoveryTimer);
-      recoveryTimer=null;
-    }
-  };
-  tick();
-  recoveryTimer=setInterval(tick,1000);
-}
-recoveryCooldown(Math.max(0,Math.ceil((Number(localStorage.getItem('808_recovery_until')||0)-Date.now())/1000)));
-$('forgotPassword').addEventListener('click',async()=>{
-  const email=$('email').value.trim().toLowerCase();
-  if(!email) { message('authMessage','Сначала введи email.','error'); return; }
-  $('forgotPassword').disabled=true;
-  message('authMessage','Проверяем возможность отправки письма…');
-  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://808-barbershop.vercel.app/'});
-  if(error) {
-    const text=error.message||'Не удалось отправить письмо.';
-    message('authMessage',text,'error');
-    if(/after|seconds|rate|too many|security/i.test(text)) recoveryCooldown(60);
-    else $('forgotPassword').disabled=false;
-  } else {
-    message('authMessage','Письмо отправлено. Проверь входящие и папку «Спам». Повторный запрос будет доступен через минуту.','success');
-    recoveryCooldown(60);
-  }
-});
-$('resetForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-  const password=$('newPassword').value;
-  if(password.length<6) { message('resetMessage','Пароль должен содержать минимум 6 символов.','error'); return; }
-  const {error}=await supabase.auth.updateUser({password});
-  if(error) { message('resetMessage',error.message,'error'); return; }
-  message('resetMessage','Пароль обновлён. Теперь войди с новым паролем.','success');
-  await supabase.auth.signOut();
-  show('authView'); setMode('login');
-});
-
-async function loadAccount(user) {
-  currentUser=user;
-  const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
-  if(role?.role==='admin') { await loadAdmin(); return; }
-  const {data:profile,error}=await supabase.from('clients').select('id,full_name,phone,bonus_balance').or('user_id.eq.'+user.id+',auth_user_id.eq.'+user.id).maybeSingle();
-  if(error) throw error;
-  if(!profile) throw new Error('Профиль не найден. Обнови страницу или обратись к администратору.');
-  $('welcomeText').textContent='Привет, '+profile.full_name+'!';
-  $('bonusBalance').textContent=(profile.bonus_balance||0).toLocaleString('ru-RU')+' ₸';
-  const {data:items,error:historyError}=await supabase.from('bonus_transactions').select('operation,amount,description,created_at').eq('client_id',profile.id).order('created_at',{ascending:false}).limit(20);
-  if(historyError) throw historyError;
-  $('history').innerHTML='';
-  if(!items?.length) $('history').innerHTML='<p class="small">Пока операций нет.</p>';
-  (items||[]).forEach(item=>{
-    const div=document.createElement('div'); div.className='transaction';
-    const date=new Date(item.created_at).toLocaleDateString('ru-RU');
-    const sign=item.amount>0?'+':'';
-    div.innerHTML='<div class="row"><strong></strong><span></span></div><div class="small"></div>';
-    div.querySelector('strong').textContent=(String(item.operation||'').toLowerCase().includes('redeem')||String(item.operation||'').toLowerCase().includes('spend')||String(item.operation||'').toLowerCase().includes('спис'))?'Списание':'Начисление';
-    div.querySelector('.row span').textContent=sign+item.amount.toLocaleString('ru-RU')+' ₸';
-    div.querySelector('.small').textContent=date+(item.description?' · '+item.description:'');
-    $('history').appendChild(div);
-  });
-  show('accountView');
-}
-
-$('authForm').addEventListener('submit',async event=>{
-  event.preventDefault();
-  const button=$('submitAuth'); button.disabled=true; message('authMessage','Подключаем аккаунт…');
-  try {
-    const email=$('email').value.trim().toLowerCase();
-    const password=$('password').value;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Укажи корректный email.');
-    if(password.length<6) throw new Error('Пароль должен содержать минимум 6 символов.');
-    if(mode==='register') {
-      const fullName=$('fullName').value.trim();
-      const phone=normalizePhone($('phone').value.trim());
-      if(fullName.length<2) throw new Error('Введи имя.');
-      if(!/^\+\d{10,15}$/.test(phone)) throw new Error('Укажи номер телефона с кодом страны, например +7.');
-      const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:fullName,phone}}});
-      if(error) throw error;
-      if(!data.user) throw new Error('Не удалось создать аккаунт.');
-      if(!data.session) {
-        message('authMessage','Аккаунт создан. Подтверди email по ссылке из письма, затем войди с email и паролем.','success');
-        return;
-      }
-      await loadAccount(data.user);
-    } else {
-      const {data,error}=await supabase.auth.signInWithPassword({email,password});
-      if(error) throw error;
-      await loadAccount(data.user);
-    }
-  } catch(error) { message('authMessage',error.message||'Произошла ошибка. Попробуй ещё раз.','error'); }
-  finally { button.disabled=false; }
-});
-
-async function loadAdmin() {
-  show('adminView'); message('adminMessage','Загружаем клиентов и мастеров…');
-  const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
-  if(role?.role!=='admin') { message('adminMessage','Нет прав администратора.','error'); return; }
-  const [{data:clients,error},{data:staff,error:staffError},{data:transactions,error:txError}]=await Promise.all([
-    supabase.from('clients').select('id,full_name,phone,bonus_balance,created_at').order('full_name'),
-    supabase.from('staff').select('id,full_name').eq('active',true).order('full_name'),
-    supabase.from('bonus_transactions').select('id,client_id,amount,operation,description,created_at,staff_id').order('created_at',{ascending:false}).limit(100)
-  ]);
-  if(error || staffError || txError) { message('adminMessage',(error||staffError||txError).message,'error'); return; }
-  const totalBonus=clients.reduce((sum,x)=>sum+(x.bonus_balance||0),0);
-  message('adminMessage','Клиентов: '+clients.length+' · Активных мастеров: '+staff.length+' · Операций: '+transactions.length+' · Бонусный долг: '+totalBonus.toLocaleString('ru-RU')+' ₸','success');
-  $('clientList').innerHTML='';
-  if(!clients.length) $('clientList').innerHTML='<p class="small">Пока нет зарегистрированных клиентов. После регистрации они появятся здесь автоматически.</p>';
-  clients.forEach(client=>{
-    const box=document.createElement('div'); box.className='transaction';
-    const name=document.createElement('strong'); name.textContent=client.full_name+' · '+client.phone;
-    const balance=document.createElement('div'); balance.className='small'; balance.textContent='Баланс: '+(client.bonus_balance||0)+' ₸';
-    const master=document.createElement('select');
-    master.style.cssText='display:block;width:100%;padding:13px;margin-top:12px;background:#090909;color:white;border:1px solid #3a3a3a;border-radius:10px;font-size:14px';
-    staff.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.full_name;master.appendChild(o);});
-    const amount=document.createElement('input'); amount.type='number'; amount.min='1'; amount.placeholder='Сумма услуги, ₸';
-    const earn=document.createElement('button'); earn.textContent='НАЧИСЛИТЬ 10%'; earn.addEventListener('click',()=>adminAction('admin_earn_bonus',client.id,Number(amount.value),0,master.value));
-    const redeemAmount=document.createElement('input'); redeemAmount.type='number'; redeemAmount.min='1'; redeemAmount.placeholder='Сколько бонусов списать';
-    const redeem=document.createElement('button'); redeem.className='secondary'; redeem.textContent='СПИСАТЬ БОНУСЫ'; redeem.addEventListener('click',()=>adminAction('admin_redeem_bonus',client.id,Number(amount.value),Number(redeemAmount.value),master.value));
-    box.append(name,balance,master,amount,earn,redeemAmount,redeem); $('clientList').appendChild(box);
-  });
-  const history=document.createElement('div'); history.className='card'; history.innerHTML='<h2>Последние операции</h2>';
-  if(!transactions.length) history.innerHTML+='<p class="small">Операций пока нет.</p>';
-  transactions.forEach(t=>{ const cl=clients.find(x=>x.id===t.client_id); const line=document.createElement('div'); line.className='transaction'; const row=document.createElement('div'); row.className='row'; const title=document.createElement('strong'); title.textContent=(cl?.full_name||'Клиент')+' · '+(t.operation==='spend'?'Списание':t.operation==='expire'?'Сгорание':'Начисление'); const value=document.createElement('span'); value.textContent=(t.amount>0?'+':'')+t.amount.toLocaleString('ru-RU')+' ₸'; const date=document.createElement('div'); date.className='small'; date.textContent=new Date(t.created_at).toLocaleString('ru-RU')+(t.description?' · '+t.description:''); row.append(title,value); line.append(row,date); history.append(line); });
-  $('clientList').append(history);
-}
-async function adminAction(fn,clientId,serviceAmount,bonusAmount,staffId) {
-  if(!Number.isInteger(serviceAmount)||serviceAmount<=0) { message('adminMessage','Укажи корректную сумму услуги.','error'); return; }
-  if(fn==='admin_redeem_bonus'&&(!Number.isInteger(bonusAmount)||bonusAmount<=0)) { message('adminMessage','Укажи сумму списания.','error'); return; }
-  if(!staffId) { message('adminMessage','Нет активных мастеров.','error'); return; }
-  const args={p_client_id:clientId,p_service_amount:serviceAmount,p_staff_id:staffId};
-  if(fn==='admin_redeem_bonus') args.p_bonus_amount=bonusAmount;
-  const {error}=await supabase.rpc(fn,args);
-  if(error) { message('adminMessage',error.message,'error'); return; }
-  message('adminMessage','Операция выполнена.','success'); await loadAdmin();
-}
-$('logoutButton').addEventListener('click',async()=>{await supabase.auth.signOut();currentUser=null;show('authView');setMode('login');});
-$('backAccount').addEventListener('click',async()=>{await supabase.auth.signOut();currentUser=null;show('authView');setMode('login');});
-
-supabase.auth.onAuthStateChange(async(event,session)=>{
-  if(event==='PASSWORD_RECOVERY') { show('resetView'); return; }
-  if(event==='SIGNED_IN'&&session?.user&&!currentUser) {
-    try { await loadAccount(session.user); } catch(e) { message('authMessage',e.message,'error'); }
-  }
-});
-const recoveryHash = new URLSearchParams(initialUrlHash.replace(/^#/, ''));
-const recoveryQuery = new URLSearchParams(window.location.search);
-const isRecoveryLink = recoveryHash.get('type') === 'recovery' || recoveryQuery.get('type') === 'recovery' || recoveryQuery.get('reset') === '1';
-const {data:{session},error:sessionError}=await supabase.auth.getSession();
-if(isRecoveryLink) {
-  show('resetView');
-  if(session?.user) {
-    message('resetMessage','Ссылка подтверждена. Введи новый пароль и нажми «Сохранить пароль».','success');
-  } else {
-    message('resetMessage','Не удалось подтвердить ссылку. Запроси новое письмо для смены пароля и открой самую последнюю ссылку.','error');
-  }
-} else if(session?.user) {
-  try { await loadAccount(session.user); }
-  catch(e) { show('authView'); message('authMessage',e.message,'error'); }
-} else if(sessionError) {
-  show('authView');
-  message('authMessage','Не удалось проверить вход. Обнови страницу и попробуй ещё раз.','error');
-}
-</script>
-</body>
-</html>
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://qyrljcrniuqzyrlndxta.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_bOcDsDTnaprF6MrBhDP0PA_KaLnRCrJ';
+const initialHash=window.location.hash;
+const supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+let mode='register',currentUser=null,clients=[],staff=[],services=[],transactions=[],activeTab='clients';
+const money=n=>Number(n||0).toLocaleString('ru-RU')+' ₸';
+function msg(id,text,type=''){const e=$(id);e.textContent=text;e.className='msg '+type}
+function show(id){['authView','resetView','accountView','adminView'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function phoneNorm(v){let d=v.replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return '+'+d}
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function setMode(m){mode=m;$('nameField').classList.toggle('hidden',m==='login');$('phoneField').classList.toggle('hidden',m==='login');$('registerTab').classList.toggle('active',m==='register');$('loginTab').classList.toggle('active',m==='login');$('submitAuth').textContent=m==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';$('forgotPassword').classList.toggle('hidden',m!=='login');msg('authMessage','')}
+$('registerTab').onclick=()=>setMode('register');$('loginTab').onclick=()=>setMode('login');
+$('forgotPassword').onclick=async()=>{const email=$('email').value.trim().toLowerCase();if(!email){msg('authMessage','Сначала введи email','error');return}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://808-barbershop.vercel.app/'});msg('authMessage',error?error.message:'Письмо отправлено. Проверь почту и папку «Спам».',error?'error':'success')};
+$('resetForm').onsubmit=async e=>{e.preventDefault();const {error}=await supabase.auth.updateUser({password:$('newPassword').value});if(error){msg('resetMessage',error.message,'error');return}await supabase.auth.signOut();show('authView');setMode('login');msg('authMessage','Пароль изменён. Войди с новым паролем.','success')};
+$('authForm').onsubmit=async e=>{e.preventDefault();const b=$('submitAuth');b.disabled=true;msg('authMessage','Подключаем аккаунт…');try{const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(mode==='register'){const name=$('fullName').value.trim(),phone=phoneNorm($('phone').value);if(name.length<2)throw Error('Введи имя');if(!/^\+\d{10,15}$/.test(phone))throw Error('Проверь номер телефона');const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,phone}}});if(error)throw error;if(!data.session){msg('authMessage','Аккаунт создан. Подтверди email по ссылке из письма, затем войди.','success');return}await loadAccount(data.user)}else{const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await loadAccount(data.user)}}catch(err){msg('authMessage',err.message||'Ошибка входа','error')}finally{b.disabled=false}};
+async function loadAccount(user){currentUser=user;const {data:role,error:rerr}=await supabase.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();if(rerr)throw rerr;if(role?.role==='admin'){await loadAdmin();return}const {data:p,error}=await supabase.from('clients').select('id,full_name,phone,bonus_balance').or('user_id.eq.'+user.id+',auth_user_id.eq.'+user.id).maybeSingle();if(error)throw error;if(!p)throw Error('Профиль клиента не найден. Проверь, что регистрация выполнена с тем же номером телефона, который добавил администратор.');$('welcomeText').textContent='Привет, '+p.full_name+'!';$('bonusBalance').textContent=money(p.bonus_balance);const {data:hist,error:he}=await supabase.from('bonus_transactions').select('operation,amount,description,created_at').eq('client_id',p.id).order('created_at',{ascending:false}).limit(50);if(he)throw he;renderClientHistory(hist||[]);show('accountView')}
+function renderClientHistory(rows){const root=$('clientHistory');root.innerHTML='';if(!rows.length){root.append(node('p','small','Пока операций нет.'));return}rows.forEach(t=>{const x=node('div','item');const r=node('div','row');r.append(node('strong','',t.operation==='spend'?'Списание':'Начисление'),node('strong','',money(t.amount)));x.append(r,node('div','meta',new Date(t.created_at).toLocaleString('ru-RU')+(t.description?' · '+t.description:'')));root.append(x)})}
+function setTab(name){activeTab=name;document.querySelectorAll('#adminTabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.adminTab').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+name))}
+$('adminTabs').onclick=e=>{const b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab)};
+async function loadAdmin(){show('adminView');msg('adminMessage','Загружаем данные…');const [c,s,v,t]=await Promise.all([supabase.from('clients').select('id,full_name,phone,bonus_balance,created_at').order('full_name'),supabase.from('staff').select('id,full_name,active').order('full_name'),supabase.from('services').select('id,name,price,active').order('name'),supabase.from('bonus_transactions').select('id,client_id,staff_id,amount,operation,description,created_at').order('created_at',{ascending:false}).limit(300)]);const err=c.error||s.error||v.error||t.error;if(err){msg('adminMessage',err.message,'error');return}clients=c.data||[];staff=s.data||[];services=v.data||[];transactions=t.data||[];$('statClients').textContent=clients.length;$('statStaff').textContent=staff.filter(x=>x.active).length;$('statBonus').textContent=money(clients.reduce((a,x)=>a+(x.bonus_balance||0),0));renderClients();renderVisitOptions();renderServices();renderStaff();renderHistory();msg('adminMessage','Данные загружены.','success');setTab(activeTab)}
+function renderClients(){const root=$('clientsList'),q=$('clientSearch').value.trim().toLowerCase();root.innerHTML='';const rows=clients.filter(c=>(c.full_name+' '+c.phone).toLowerCase().includes(q));if(!rows.length){root.append(node('p','small',clients.length?'Ничего не найдено.':'Клиентов пока нет. Добавь клиента кнопкой выше или дождись регистрации.'));return}rows.forEach(c=>{const box=node('div','item'),r=node('div','row');const left=node('div');left.append(node('strong','',c.full_name),node('div','meta',c.phone));r.append(left,node('strong','',money(c.bonus_balance)));const actions=node('div','item-actions');const visit=node('button','secondary','ПРОВЕСТИ ВИЗИТ');visit.onclick=()=>{$('visitClient').value=c.id;setTab('visit');updateVisitInfo()};actions.append(visit);box.append(r,actions);root.append(box)})}
+$('clientSearch').oninput=renderClients;$('showAddClient').onclick=()=>$('addClientForm').classList.toggle('hidden');
+$('clientCreateForm').onsubmit=async e=>{e.preventDefault();const name=$('newClientName').value.trim(),phone=phoneNorm($('newClientPhone').value);if(!/^\+\d{10,15}$/.test(phone)){msg('adminMessage','Проверь номер телефона','error');return}const {error}=await supabase.from('clients').insert({full_name:name,phone,bonus_balance:0});if(error){msg('adminMessage',error.message,'error');return}$('clientCreateForm').reset();$('addClientForm').classList.add('hidden');msg('adminMessage','Клиент добавлен.','success');await loadAdmin()};
+function renderVisitOptions(){const fill=(id,rows,txt)=>{const el=$(id),old=el.value;el.innerHTML='';rows.forEach(x=>{const o=node('option','',txt(x));o.value=x.id;el.append(o)});if(rows.some(x=>x.id===old))el.value=old};fill('visitClient',clients,c=>c.full_name+' · '+c.phone);fill('visitService',services.filter(x=>x.active),x=>x.name+' · '+money(x.price));fill('visitStaff',staff.filter(x=>x.active),x=>x.full_name);updateVisitInfo()}
+function updateVisitInfo(){const c=clients.find(x=>x.id===$('visitClient').value),s=services.find(x=>x.id===$('visitService').value);$('visitPrice').textContent=s?money(s.price):'—';$('visitEarn').textContent=s?money(Math.floor(s.price*.1)):'—';$('visitMax').textContent=s?money(Math.floor(s.price*.5)):'—';$('visitClientBalance').textContent='Баланс клиента: '+(c?money(c.bonus_balance):'—');$('visitRedeem').max=s?Math.floor(s.price*.5):0}
+$('visitClient').onchange=updateVisitInfo;$('visitService').onchange=updateVisitInfo;
+$('visitForm').onsubmit=async e=>{e.preventDefault();const clientId=$('visitClient').value,serviceId=$('visitService').value,staffId=$('visitStaff').value,redeem=Number($('visitRedeem').value||0),client=clients.find(x=>x.id===clientId),service=services.find(x=>x.id===serviceId);if(!client||!service||!staffId){msg('adminMessage','Выбери клиента, услугу и мастера.','error');return}if(!Number.isInteger(redeem)||redeem<0||redeem>Math.floor(service.price*.5)||redeem>(client.bonus_balance||0)){msg('adminMessage','Проверь сумму списания: максимум 50% цены и не больше баланса клиента.','error');return}const b=$('visitSubmit');b.disabled=true;try{if(redeem>0){const {error}=await supabase.rpc('admin_redeem_service_bonus',{p_client_id:clientId,p_service_id:serviceId,p_bonus_amount:redeem,p_staff_id:staffId});if(error)throw error}const {error}=await supabase.rpc('admin_earn_service_bonus',{p_client_id:clientId,p_service_id:serviceId,p_staff_id:staffId});if(error)throw error;msg('adminMessage','Визит проведён. Бонусы начислены.','success');$('visitRedeem').value='0';await loadAdmin();setTab('visit')}catch(err){msg('adminMessage',err.message,'error')}finally{b.disabled=false}};
+function renderServices(){const root=$('servicesList');root.innerHTML='';if(!services.length){root.append(node('p','small','Услуг пока нет.'));return}services.forEach(s=>{const box=node('div','item'),r=node('div','row'),left=node('div');left.append(node('strong','',s.name),node('div','meta',s.active?'Активна':'Отключена'));r.append(left,node('strong','',money(s.price)));const acts=node('div','item-actions'),edit=node('button','secondary','ИЗМЕНИТЬ'),toggle=node('button',s.active?'danger':'secondary',s.active?'ОТКЛЮЧИТЬ':'ВКЛЮЧИТЬ');edit.onclick=async()=>{const name=prompt('Название услуги',s.name);if(name===null)return;const price=prompt('Цена в тенге',String(s.price));if(price===null)return;if(!name.trim()||!Number.isInteger(Number(price))||Number(price)<=0){msg('adminMessage','Проверь название и цену.','error');return}const {error}=await supabase.from('services').update({name:name.trim(),price:Number(price)}).eq('id',s.id);if(error)msg('adminMessage',error.message,'error');else await loadAdmin()};toggle.onclick=async()=>{const {error}=await supabase.from('services').update({active:!s.active}).eq('id',s.id);if(error)msg('adminMessage',error.message,'error');else await loadAdmin()};acts.append(edit,toggle);box.append(r,acts);root.append(box)})}
+$('showAddService').onclick=()=>$('addServiceForm').classList.toggle('hidden');$('serviceCreateForm').onsubmit=async e=>{e.preventDefault();const name=$('serviceName').value.trim(),price=Number($('servicePrice').value);if(!name||!Number.isInteger(price)||price<=0){msg('adminMessage','Укажи название и корректную цену.','error');return}const {error}=await supabase.from('services').insert({name,price,active:true});if(error){msg('adminMessage',error.message,'error');return}$('serviceCreateForm').reset();$('addServiceForm').classList.add('hidden');await loadAdmin();msg('adminMessage','Услуга добавлена.','success')};
+function renderStaff(){const root=$('staffList');root.innerHTML='';if(!staff.length){root.append(node('p','small','Мастеров пока нет.'));return}staff.forEach(s=>{const box=node('div','item'),r=node('div','row');r.append(node('strong','',s.full_name),node('span','pill',s.active?'АКТИВЕН':'НЕАКТИВЕН'));const acts=node('div','item-actions'),edit=node('button','secondary','ИЗМЕНИТЬ ИМЯ'),toggle=node('button',s.active?'danger':'secondary',s.active?'ОТКЛЮЧИТЬ':'ВКЛЮЧИТЬ');edit.onclick=async()=>{const name=prompt('Имя мастера',s.full_name);if(name===null||!name.trim())return;const {error}=await supabase.from('staff').update({full_name:name.trim()}).eq('id',s.id);if(error)msg('adminMessage',error.message,'error');else await loadAdmin()};toggle.onclick=async()=>{const {error}=await supabase.from('staff').update({active:!s.active}).eq('id',s.id);if(error)msg('adminMessage',error.message,'error');else await loadAdmin()};acts.append(edit,toggle);box.append(r,acts);root.append(box)})}
+$('showAddStaff').onclick=()=>$('addStaffForm').classList.toggle('hidden');$('staffCreateForm').onsubmit=async e=>{e.preventDefault();const name=$('staffName').value.trim();if(!name)return;const {error}=await supabase.from('staff').insert({full_name:name,active:true});if(error){msg('adminMessage',error.message,'error');return}$('staffCreateForm').reset();$('addStaffForm').classList.add('hidden');await loadAdmin();msg('adminMessage','Мастер добавлен.','success')};
+function renderHistory(){const root=$('adminHistory'),q=$('historySearch').value.trim().toLowerCase();root.innerHTML='';const rows=transactions.filter(t=>{const c=clients.find(x=>x.id===t.client_id);return ((c?.full_name||'')+' '+(c?.phone||'')+' '+(t.description||'')+' '+t.operation).toLowerCase().includes(q)});if(!rows.length){root.append(node('p','small','Операций пока нет.'));return}rows.forEach(t=>{const c=clients.find(x=>x.id===t.client_id),m=staff.find(x=>x.id===t.staff_id),box=node('div','item'),r=node('div','row');r.append(node('strong','',(c?.full_name||'Клиент')+' · '+(t.operation==='spend'?'Списание':t.operation==='expire'?'Сгорание':t.operation==='adjust'?'Корректировка':'Начисление')),node('strong','',money(t.amount)));box.append(r,node('div','meta',new Date(t.created_at).toLocaleString('ru-RU')+' · '+(m?.full_name||'Мастер не указан')+(t.description?' · '+t.description:'')));root.append(box)})}
+$('historySearch').oninput=renderHistory;$('refreshAdmin').onclick=loadAdmin;
+async function logout(){await supabase.auth.signOut();currentUser=null;show('authView');setMode('login')}
+$('logoutButton').onclick=logout;$('adminLogout').onclick=logout;
+supabase.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY')show('resetView')});
+const hash=new URLSearchParams(initialHash.replace(/^#/,''));
+const query=new URLSearchParams(location.search);
+const {data:{session},error}=await supabase.auth.getSession();
+if(hash.get('type')==='recovery'||query.get('type')==='recovery'||query.get('reset')==='1'){show('resetView');if(!session?.user)msg('resetMessage','Ссылка восстановления недействительна или устарела. Запроси новую.','error')}
+else if(session?.user){try{await loadAccount(session.user)}catch(e){show('authView');msg('authMessage',e.message,'error')}}
+else if(error)msg('authMessage',error.message,'error');
+</script></body></html>
