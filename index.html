@@ -124,6 +124,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = 'https://qyrljcrniuqzyrlndxta.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_bOcDsDTnaprF6MrBhDP0PA_KaLnRCrJ';
+const initialUrlHash = window.location.hash;
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = id => document.getElementById(id);
@@ -314,7 +315,7 @@ supabase.auth.onAuthStateChange(async(event,session)=>{
     try { await loadAccount(session.user); } catch(e) { message('authMessage',e.message,'error'); }
   }
 });
-const recoveryHash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+const recoveryHash = new URLSearchParams(initialUrlHash.replace(/^#/, ''));
 const recoveryQuery = new URLSearchParams(window.location.search);
 const isRecoveryLink = recoveryHash.get('type') === 'recovery' || recoveryQuery.get('type') === 'recovery' || recoveryQuery.get('reset') === '1';
 const {data:{session},error:sessionError}=await supabase.auth.getSession();
