@@ -155,7 +155,7 @@ async function loadAccount(user) {
     const date=new Date(item.created_at).toLocaleDateString('ru-RU');
     const sign=item.amount>0?'+':'';
     div.innerHTML='<div class="row"><strong></strong><span></span></div><div class="small"></div>';
-    div.querySelector('strong').textContent=(String(item.operation||'').toLowerCase().includes('redeem')||String(item.operation||'').toLowerCase().includes('спис'))?'Списание':'Начисление';
+    div.querySelector('strong').textContent=(String(item.operation||'').toLowerCase().includes('redeem')||String(item.operation||'').toLowerCase().includes('spend')||String(item.operation||'').toLowerCase().includes('спис'))?'Списание':'Начисление';
     div.querySelector('.row span').textContent=sign+item.amount.toLocaleString('ru-RU')+' ₸';
     div.querySelector('.small').textContent=date+(item.description?' · '+item.description:'');
     $('history').appendChild(div);
