@@ -54,7 +54,7 @@ footer{text-align:center;color:#666;font-size:11px;line-height:1.8;padding:20px}
 </section>
 <footer>808 BARBERSHOP © 2026<br>10% бонусами с каждой оплаты · Используй до 50% стоимости услуги</footer>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onerror="document.getElementById('authMessage').textContent='Не загрузился модуль авторизации. Обнови страницу через минуту.';document.getElementById('authMessage').className='msg error'"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('authMessage').textContent='Не загрузился модуль авторизации. Обнови страницу через минуту.';document.getElementById('authMessage').className='msg error'"></script>
 <script>
 const createClient=window.supabase?.createClient;
 if(!createClient){document.getElementById("authMessage").textContent="Не удалось подключить авторизацию. Проверь интернет и обнови страницу.";document.getElementById("authMessage").className="msg error";throw new Error("Supabase SDK failed to load");}
