@@ -127,7 +127,7 @@ begin
     raise exception 'Некорректная сумма';
   end if;
   if p_bonus_amount > floor(p_service_amount * 0.50) then
-    raise exception 'Можно списать не более 50% стоимости услуги';
+    raise exception 'Можно списать не более половины стоимости услуги';
   end if;
 
   select coalesce(bonus_balance, 0) into v_balance
