@@ -155,7 +155,6 @@ function setMode(next) {
   $('password').autocomplete=mode==='register'?'new-password':'current-password';
   message('authMessage','');
 }
-$('closeDemo').addEventListener('click',()=>show('authView'));
 $('registerTab').addEventListener('click',()=>setMode('register'));
 $('loginTab').addEventListener('click',()=>setMode('login'));
 let recoveryTimer = null;
