@@ -63,6 +63,7 @@ const SUPABASE_ANON_KEY='sb_publishable_bOcDsDTnaprF6MrBhDP0PA_KaLnRCrJ';
 const initialHash=window.location.hash;
 const supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const $=id=>document.getElementById(id);
+const portalMode=new URLSearchParams(location.search).get('portal');
 let mode='register',currentUser=null,clients=[],staff=[],services=[],transactions=[],activeTab='clients';
 const money=n=>Number(n||0).toLocaleString('ru-RU')+' ₸';
 function msg(id,text,type=''){const e=$(id);e.textContent=text;e.className='msg '+type}
@@ -70,6 +71,7 @@ function show(id){['authView','resetView','accountView','adminView'].forEach(x=>
 function phoneNorm(v){let d=v.replace(/\D/g,'');if(d.length===11&&d[0]==='8')d='7'+d.slice(1);if(d.length===10)d='7'+d;return '+'+d}
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function setMode(m){mode=m;$('nameField').classList.toggle('hidden',m==='login');$('phoneField').classList.toggle('hidden',m==='login');$('registerTab').classList.toggle('active',m==='register');$('loginTab').classList.toggle('active',m==='login');$('submitAuth').textContent=m==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';$('forgotPassword').classList.toggle('hidden',m!=='login');msg('authMessage','')}
+if(portalMode==='admin'){$('registerTab').classList.add('hidden');$('loginTab').classList.add('hidden');$('nameField').classList.add('hidden');$('phoneField').classList.add('hidden');setMode('login');$('authView').querySelector('h1').textContent='ВХОД ДЛЯ АДМИНИСТРАТОРА';$('authView').querySelector('p').textContent='Войди в аккаунт администратора 808 BARBERSHOP.';}else if(portalMode==='client'){$('authView').querySelector('h1').textContent='КАБИНЕТ КЛИЕНТА';}
 $('registerTab').onclick=()=>setMode('register');$('loginTab').onclick=()=>setMode('login');
 $('forgotPassword').onclick=async()=>{const email=$('email').value.trim().toLowerCase();if(!email){msg('authMessage','Сначала введи email','error');return}const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:'https://808-barbershop.vercel.app/'});msg('authMessage',error?error.message:'Письмо отправлено. Проверь почту и папку «Спам».',error?'error':'success')};
 $('resetForm').onsubmit=async e=>{e.preventDefault();const {error}=await supabase.auth.updateUser({password:$('newPassword').value});if(error){msg('resetMessage',error.message,'error');return}await supabase.auth.signOut();show('authView');setMode('login');msg('authMessage','Пароль изменён. Войди с новым паролем.','success')};
