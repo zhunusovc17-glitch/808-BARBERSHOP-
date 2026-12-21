@@ -1,47 +1,239 @@
-DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>808 BARBERSHOP</title>
+<meta name="theme-color" content="#090909">
+<title>808 BARBERSHOP — Бонусная программа</title>
 <style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--line:#303030;--muted:#999;--white:#f5f5f5}
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
-main{max-width:430px;margin:auto;padding:35px 22px}
-.logo{text-align:center;font-size:34px;font-weight:900;letter-spacing:7px;margin:35px 0 8px}
-.sub{text-align:center;color:#888;letter-spacing:4px;font-size:11px}
-.card{background:#171717;border:1px solid #333;border-radius:18px;padding:25px;margin-top:45px}
-h2{font-size:22px;margin:0 0 10px}
-p{color:#aaa;font-size:14px;line-height:1.5}
-input{width:100%;padding:16px;margin-top:12px;background:#090909;border:1px solid #444;border-radius:10px;color:white;font-size:16px}
-button{width:100%;padding:17px;margin-top:15px;border:0;border-radius:10px;background:white;color:black;font-size:15px;font-weight:bold}
-.note{text-align:center;color:#777;font-size:12px;margin-top:25px}
-a{color:white}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+main{width:min(100% - 32px,480px);margin:0 auto;padding:34px 0 48px}
+header{text-align:center;padding:20px 0 30px}
+.logo{font-size:42px;font-weight:900;letter-spacing:9px;padding-left:9px}
+.sub{font-size:10px;letter-spacing:6px;color:#888;margin-top:5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:23px;margin:0 0 16px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:23px;margin-bottom:8px}
+h2{font-size:19px;margin-bottom:8px}
+p{font-size:14px;color:#aaa;line-height:1.55;margin-bottom:18px}
+label{display:block;font-size:12px;color:#aaa;margin:14px 0 7px}
+input{display:block;width:100%;padding:15px;background:#090909;border:1px solid #3a3a3a;border-radius:10px;color:white;font-size:16px;outline:none}
+input:focus{border-color:#ddd}
+button{width:100%;padding:16px;border:0;border-radius:10px;background:#f3f3f3;color:#090909;font-weight:800;font-size:13px;letter-spacing:.5px;margin-top:13px;cursor:pointer}
+button.secondary{background:#242424;color:#fff;border:1px solid #414141}
+button.danger{background:#3a2020;color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0}
+.tabs button{margin:0;background:#222;color:#aaa;border:1px solid #333}
+.tabs button.active{background:#f3f3f3;color:#090909}
+.hidden{display:none!important}
+.msg{font-size:13px;line-height:1.5;margin-top:13px;color:#ddd;overflow-wrap:anywhere}
+.msg.error{color:#ff9a9a}.msg.success{color:#a9e6b2}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.stat{background:#0c0c0c;border:1px solid #292929;border-radius:12px;padding:16px}
+.stat strong{display:block;font-size:25px;margin-bottom:5px}
+.stat span{font-size:11px;color:#999}
+.small{font-size:12px;color:#777}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.row strong{font-size:14px}
+.transaction{padding:13px 0;border-bottom:1px solid #292929;font-size:13px}
+.transaction:last-child{border:0}
+.transaction span{color:#999}
+.pill{font-size:10px;border:1px solid #444;border-radius:30px;padding:5px 8px;color:#bbb}
+footer{text-align:center;color:#666;font-size:11px;line-height:1.8;padding:20px}
+a{color:#fff}
+@media(min-width:600px){main{padding-top:45px}}
 </style>
 </head>
 <body>
 <main>
-  <div class="logo">808</div>
-  <div class="sub">BARBERSHOP</div>
+<header><div class="logo">808</div><div class="sub">BARBERSHOP</div></header>
 
-  <div class="card">
-    <h2>Бонусная программа</h2>
-    <p>Регистрируйся в 808 BARBERSHOP, копи бонусы и оплачивай ими свои следующие визиты.</p>
+<section id="authView" class="card">
+<h1>Бонусная программа</h1>
+<p>Создай аккаунт 808 BARBERSHOP, получай 10% бонусами с каждой оплаты и используй их для следующих визитов.</p>
+<div class="tabs">
+<button id="registerTab" class="active" type="button">РЕГИСТРАЦИЯ</button>
+<button id="loginTab" class="secondary" type="button">ВОЙТИ</button>
+</div>
+<form id="authForm">
+<div id="nameField">
+<label for="fullName">ТВОЁ ИМЯ</label>
+<input id="fullName" autocomplete="name" placeholder="Как к тебе обращаться">
+</div>
+<label for="phone">НОМЕР ТЕЛЕФОНА</label>
+<input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+7 777 123 45 67" required>
+<label for="password">ПАРОЛЬ</label>
+<input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов" required>
+<button id="submitAuth" type="submit">СОЗДАТЬ АККАУНТ</button>
+</form>
+<div id="authMessage" class="msg" role="status"></div>
+</section>
 
-    <input type="text" placeholder="Твоё имя">
-    <input type="tel" placeholder="Номер телефона">
-    <input type="password" placeholder="Пароль">
+<section id="accountView" class="hidden">
+<div class="card">
+<div class="row"><h1>Личный кабинет</h1><span class="pill">808 MEMBER</span></div>
+<p id="welcomeText">Рады видеть тебя снова.</p>
+<div class="stats">
+<div class="stat"><strong id="bonusBalance">0 ₸</strong><span>ТВОИ БОНУСЫ</span></div>
+<div class="stat"><strong>10%</strong><span>НАЧИСЛЕНИЕ С ОПЛАТЫ</span></div>
+</div>
+<p class="small" style="margin:14px 0 0">Бонусами можно оплатить до 50% стоимости услуги.</p>
+<button id="logoutButton" class="secondary" type="button">ВЫЙТИ ИЗ АККАУНТА</button>
+</div>
+<div class="card">
+<h2>История бонусов</h2>
+<div id="history"><p class="small">Пока операций нет.</p></div>
+</div>
+</section>
 
-    <button type="button" onclick="alert('Регистрация будет подключена на следующем этапе')">
-      СОЗДАТЬ АККАУНТ
-    </button>
-  </div>
+<section id="adminView" class="hidden">
+<div class="card">
+<div class="row"><h1>Панель администратора</h1><span class="pill">ADMIN</span></div>
+<p>Клиенты и бонусные операции.</p>
+<div id="adminMessage" class="msg"></div>
+<div id="clientList"></div>
+<button id="backAccount" class="secondary" type="button">В ЛИЧНЫЙ КАБИНЕТ</button>
+</div>
+</section>
 
-  <div class="note">
-    10% бонусами с каждой оплаты<br>
-    Используй до 50% стоимости услуги<br><br>
-    808 BARBERSHOP © 2026
-  </div>
+<footer>10% бонусами с каждой оплаты<br>Используй до 50% стоимости услуги<br><br>808 BARBERSHOP © 2026</footer>
 </main>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://qyrljcrniuqzyrlndxta.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_bOcDsDTnaprF6MrBhDP0PA_KaLnRCrJ';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+let mode = 'register';
+let currentUser = null;
+
+function message(id, text, type='') {
+  const el=$(id); el.textContent=text; el.className='msg '+type;
+}
+function normalizePhone(value) {
+  let digits=value.replace(/\D/g,'');
+  if(digits.length===11 && digits[0]==='8') digits='7'+digits.slice(1);
+  if(digits.length===10) digits='7'+digits;
+  return '+'+digits;
+}
+function show(view) {
+  ['authView','accountView','adminView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));
+}
+function setMode(next) {
+  mode=next;
+  $('nameField').classList.toggle('hidden',mode==='login');
+  $('registerTab').classList.toggle('active',mode==='register');
+  $('registerTab').classList.toggle('secondary',mode!=='register');
+  $('loginTab').classList.toggle('active',mode==='login');
+  $('loginTab').classList.toggle('secondary',mode!=='login');
+  $('submitAuth').textContent=mode==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';
+  $('password').autocomplete=mode==='register'?'new-password':'current-password';
+  message('authMessage','');
+}
+$('registerTab').addEventListener('click',()=>setMode('register'));
+$('loginTab').addEventListener('click',()=>setMode('login'));
+
+async function loadAccount(user) {
+  currentUser=user;
+  const {data:profile,error}=await supabase.from('loyalty_clients').select('full_name,phone,bonus_balance').eq('user_id',user.id).maybeSingle();
+  if(error) throw error;
+  if(!profile) throw new Error('Профиль не найден. Обнови страницу или обратись к администратору.');
+  $('welcomeText').textContent='Привет, '+profile.full_name+'!';
+  $('bonusBalance').textContent=(profile.bonus_balance||0).toLocaleString('ru-RU')+' ₸';
+  const {data:items,error:historyError}=await supabase.from('bonus_transactions').select('id,kind,amount,service_amount,created_at,note').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+  if(historyError) throw historyError;
+  $('history').innerHTML='';
+  if(!items?.length) $('history').innerHTML='<p class="small">Пока операций нет.</p>';
+  (items||[]).forEach(item=>{
+    const div=document.createElement('div'); div.className='transaction';
+    const date=new Date(item.created_at).toLocaleDateString('ru-RU');
+    const sign=item.amount>0?'+':'';
+    div.innerHTML='<div class="row"><strong></strong><span></span></div><div class="small"></div>';
+    div.querySelector('strong').textContent=item.kind==='earn'?'Начисление':'Списание';
+    div.querySelector('.row span').textContent=sign+item.amount.toLocaleString('ru-RU')+' ₸';
+    div.querySelector('.small').textContent=date+(item.note?' · '+item.note:'');
+    $('history').appendChild(div);
+  });
+  show('accountView');
+  const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',user.id).maybeSingle();
+  if(role?.role==='admin') {
+    const b=document.createElement('button'); b.type='button'; b.textContent='ОТКРЫТЬ АДМИН-ПАНЕЛЬ'; b.className='secondary';
+    b.addEventListener('click',loadAdmin); $('accountView').querySelector('.card').appendChild(b);
+  }
+}
+
+$('authForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=$('submitAuth'); button.disabled=true; message('authMessage','Подключаем аккаунт…');
+  try {
+    const phone=normalizePhone($('phone').value.trim());
+    const password=$('password').value;
+    if(!/^\+\d{10,15}$/.test(phone)) throw new Error('Проверь номер телефона. Укажи код страны, например +7.');
+    if(password.length<6) throw new Error('Пароль должен содержать минимум 6 символов.');
+    if(mode==='register') {
+      const fullName=$('fullName').value.trim();
+      if(fullName.length<2) throw new Error('Введи имя.');
+      const {data,error}=await supabase.auth.signUp({phone,password,options:{data:{full_name:fullName}}});
+      if(error) throw error;
+      if(!data.user) throw new Error('Не удалось создать аккаунт.');
+      if(!data.session) {
+        message('authMessage','Аккаунт создан. В настройках Supabase требуется отключить подтверждение телефона либо настроить SMS, чтобы завершить вход.','success');
+        return;
+      }
+      const {error:profileError}=await supabase.from('loyalty_clients').upsert({user_id:data.user.id,full_name:fullName,phone},{onConflict:'user_id'});
+      if(profileError) throw profileError;
+      await loadAccount(data.user);
+    } else {
+      const {data,error}=await supabase.auth.signInWithPassword({phone,password});
+      if(error) throw error;
+      await loadAccount(data.user);
+    }
+  } catch(error) { message('authMessage',error.message||'Произошла ошибка. Попробуй ещё раз.','error'); }
+  finally { button.disabled=false; }
+});
+
+async function loadAdmin() {
+  show('adminView'); message('adminMessage','Загружаем клиентов…');
+  const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
+  if(role?.role!=='admin') { message('adminMessage','Нет прав администратора.','error'); return; }
+  const {data:clients,error}=await supabase.from('loyalty_clients').select('user_id,full_name,phone,bonus_balance').order('full_name');
+  if(error) { message('adminMessage',error.message,'error'); return; }
+  message('adminMessage','Клиентов: '+clients.length,'success');
+  $('clientList').innerHTML='';
+  clients.forEach(client=>{
+    const box=document.createElement('div'); box.className='transaction';
+    const name=document.createElement('strong'); name.textContent=client.full_name+' · '+client.phone;
+    const balance=document.createElement('div'); balance.className='small'; balance.textContent='Баланс: '+(client.bonus_balance||0)+' ₸';
+    const amount=document.createElement('input'); amount.type='number'; amount.min='1'; amount.placeholder='Сумма услуги, ₸';
+    const earn=document.createElement('button'); earn.textContent='НАЧИСЛИТЬ 10%'; earn.addEventListener('click',()=>adminAction('admin_add_loyalty_purchase',client.user_id,Number(amount.value),0));
+    const redeemAmount=document.createElement('input'); redeemAmount.type='number'; redeemAmount.min='1'; redeemAmount.placeholder='Сколько бонусов списать';
+    const redeem=document.createElement('button'); redeem.className='secondary'; redeem.textContent='СПИСАТЬ БОНУСЫ'; redeem.addEventListener('click',()=>adminAction('admin_redeem_loyalty_bonus',client.user_id,Number(amount.value),Number(redeemAmount.value)));
+    box.append(name,balance,amount,earn,redeemAmount,redeem); $('clientList').appendChild(box);
+  });
+}
+async function adminAction(fn,userId,serviceAmount,bonusAmount) {
+  if(!Number.isInteger(serviceAmount)||serviceAmount<=0) { message('adminMessage','Укажи корректную сумму услуги.','error'); return; }
+  if(fn==='admin_redeem_loyalty_bonus'&&(!Number.isInteger(bonusAmount)||bonusAmount<=0)) { message('adminMessage','Укажи сумму списания.','error'); return; }
+  const {error}=await supabase.rpc(fn,{p_user_id:userId,p_service_amount:serviceAmount,...(fn==='admin_redeem_loyalty_bonus'?{p_bonus_amount:bonusAmount}:{})});
+  if(error) { message('adminMessage',error.message,'error'); return; }
+  message('adminMessage','Операция выполнена.','success'); await loadAdmin();
+}
+$('logoutButton').addEventListener('click',async()=>{await supabase.auth.signOut();currentUser=null;show('authView');setMode('login');});
+$('backAccount').addEventListener('click',()=>show('accountView'));
+
+supabase.auth.onAuthStateChange(async(event,session)=>{
+  if(event==='SIGNED_IN'&&session?.user&&!currentUser) {
+    try { await loadAccount(session.user); } catch(e) { message('authMessage',e.message,'error'); }
+  }
+});
+const {data:{session}}=await supabase.auth.getSession();
+if(session?.user) { try { await loadAccount(session.user); } catch(e) { show('authView'); message('authMessage',e.message,'error'); } }
+</script>
 </body>
 </html>
