@@ -141,12 +141,12 @@ $('loginTab').addEventListener('click',()=>setMode('login'));
 
 async function loadAccount(user) {
   currentUser=user;
-  const {data:profile,error}=await supabase.from('loyalty_clients').select('full_name,phone,bonus_balance').eq('user_id',user.id).maybeSingle();
+  const {data:profile,error}=await supabase.from('clients').select('id,full_name,phone,bonus_balance').eq('auth_user_id',user.id).maybeSingle();
   if(error) throw error;
   if(!profile) throw new Error('Профиль не найден. Обнови страницу или обратись к администратору.');
   $('welcomeText').textContent='Привет, '+profile.full_name+'!';
   $('bonusBalance').textContent=(profile.bonus_balance||0).toLocaleString('ru-RU')+' ₸';
-  const {data:items,error:historyError}=await supabase.from('bonus_transactions').select('id,kind,amount,service_amount,created_at,note').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
+  const {data:items,error:historyError}=await supabase.from('bonus_transactions').select('id,operation,amount,description,created_at').eq('client_id',profile.id).order('created_at',{ascending:false}).limit(20);
   if(historyError) throw historyError;
   $('history').innerHTML='';
   if(!items?.length) $('history').innerHTML='<p class="small">Пока операций нет.</p>';
@@ -155,9 +155,9 @@ async function loadAccount(user) {
     const date=new Date(item.created_at).toLocaleDateString('ru-RU');
     const sign=item.amount>0?'+':'';
     div.innerHTML='<div class="row"><strong></strong><span></span></div><div class="small"></div>';
-    div.querySelector('strong').textContent=item.kind==='earn'?'Начисление':'Списание';
+    div.querySelector('strong').textContent=(String(item.operation||'').toLowerCase().includes('redeem')||String(item.operation||'').toLowerCase().includes('спис'))?'Списание':'Начисление';
     div.querySelector('.row span').textContent=sign+item.amount.toLocaleString('ru-RU')+' ₸';
-    div.querySelector('.small').textContent=date+(item.note?' · '+item.note:'');
+    div.querySelector('.small').textContent=date+(item.description?' · '+item.description:'');
     $('history').appendChild(div);
   });
   show('accountView');
@@ -201,7 +201,7 @@ async function loadAdmin() {
   show('adminView'); message('adminMessage','Загружаем клиентов…');
   const {data:role}=await supabase.from('user_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
   if(role?.role!=='admin') { message('adminMessage','Нет прав администратора.','error'); return; }
-  const {data:clients,error}=await supabase.from('loyalty_clients').select('user_id,full_name,phone,bonus_balance').order('full_name');
+  const {data:clients,error}=await supabase.from('clients').select('id,full_name,phone,bonus_balance').order('full_name');
   if(error) { message('adminMessage',error.message,'error'); return; }
   message('adminMessage','Клиентов: '+clients.length,'success');
   $('clientList').innerHTML='';
@@ -210,16 +210,16 @@ async function loadAdmin() {
     const name=document.createElement('strong'); name.textContent=client.full_name+' · '+client.phone;
     const balance=document.createElement('div'); balance.className='small'; balance.textContent='Баланс: '+(client.bonus_balance||0)+' ₸';
     const amount=document.createElement('input'); amount.type='number'; amount.min='1'; amount.placeholder='Сумма услуги, ₸';
-    const earn=document.createElement('button'); earn.textContent='НАЧИСЛИТЬ 10%'; earn.addEventListener('click',()=>adminAction('admin_add_loyalty_purchase',client.user_id,Number(amount.value),0));
+    const earn=document.createElement('button'); earn.textContent='НАЧИСЛИТЬ 10%'; earn.addEventListener('click',()=>adminAction('admin_add_bonus',client.id,Number(amount.value),0));
     const redeemAmount=document.createElement('input'); redeemAmount.type='number'; redeemAmount.min='1'; redeemAmount.placeholder='Сколько бонусов списать';
-    const redeem=document.createElement('button'); redeem.className='secondary'; redeem.textContent='СПИСАТЬ БОНУСЫ'; redeem.addEventListener('click',()=>adminAction('admin_redeem_loyalty_bonus',client.user_id,Number(amount.value),Number(redeemAmount.value)));
+    const redeem=document.createElement('button'); redeem.className='secondary'; redeem.textContent='СПИСАТЬ БОНУСЫ'; redeem.addEventListener('click',()=>adminAction('admin_redeem_bonus',client.id,Number(amount.value),Number(redeemAmount.value)));
     box.append(name,balance,amount,earn,redeemAmount,redeem); $('clientList').appendChild(box);
   });
 }
 async function adminAction(fn,userId,serviceAmount,bonusAmount) {
   if(!Number.isInteger(serviceAmount)||serviceAmount<=0) { message('adminMessage','Укажи корректную сумму услуги.','error'); return; }
   if(fn==='admin_redeem_loyalty_bonus'&&(!Number.isInteger(bonusAmount)||bonusAmount<=0)) { message('adminMessage','Укажи сумму списания.','error'); return; }
-  const {error}=await supabase.rpc(fn,{p_user_id:userId,p_service_amount:serviceAmount,...(fn==='admin_redeem_loyalty_bonus'?{p_bonus_amount:bonusAmount}:{})});
+  const {error}=await supabase.rpc(fn,{p_client_id:userId,p_service_amount:serviceAmount,...(fn==='admin_redeem_bonus'?{p_bonus_amount:bonusAmount}:{})});
   if(error) { message('adminMessage',error.message,'error'); return; }
   message('adminMessage','Операция выполнена.','success'); await loadAdmin();
 }
