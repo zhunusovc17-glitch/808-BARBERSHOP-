@@ -72,8 +72,20 @@ a{color:#fff}
 <label for="password">ПАРОЛЬ</label>
 <input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов" required>
 <button id="submitAuth" type="submit">СОЗДАТЬ АККАУНТ</button>
+<button id="forgotPassword" class="secondary hidden" type="button">ЗАБЫЛ ПАРОЛЬ?</button>
 </form>
 <div id="authMessage" class="msg" role="status"></div>
+</section>
+
+<section id="resetView" class="card hidden">
+<h1>Новый пароль</h1>
+<p>Придумай новый пароль для аккаунта 808 BARBERSHOP.</p>
+<form id="resetForm">
+<label for="newPassword">НОВЫЙ ПАРОЛЬ</label>
+<input id="newPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Минимум 6 символов" required>
+<button type="submit">СОХРАНИТЬ ПАРОЛЬ</button>
+</form>
+<div id="resetMessage" class="msg" role="status"></div>
 </section>
 
 <section id="accountView" class="hidden">
@@ -127,7 +139,7 @@ function normalizePhone(value) {
   return '+'+digits;
 }
 function show(view) {
-  ['authView','accountView','adminView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));
+  ['authView','resetView','accountView','adminView'].forEach(id=>$(id).classList.toggle('hidden',id!==view));
 }
 function setMode(next) {
   mode=next;
@@ -138,11 +150,29 @@ function setMode(next) {
   $('loginTab').classList.toggle('active',mode==='login');
   $('loginTab').classList.toggle('secondary',mode!=='login');
   $('submitAuth').textContent=mode==='register'?'СОЗДАТЬ АККАУНТ':'ВОЙТИ';
+  $('forgotPassword').classList.toggle('hidden',mode!=='login');
   $('password').autocomplete=mode==='register'?'new-password':'current-password';
   message('authMessage','');
 }
 $('registerTab').addEventListener('click',()=>setMode('register'));
 $('loginTab').addEventListener('click',()=>setMode('login'));
+$('forgotPassword').addEventListener('click',async()=>{
+  const email=$('email').value.trim().toLowerCase();
+  if(!email) { message('authMessage','Сначала введи email.','error'); return; }
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+  if(error) message('authMessage',error.message,'error');
+  else message('authMessage','Отправил письмо для сброса пароля. Открой ссылку в письме, затем задай новый пароль.','success');
+});
+$('resetForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const password=$('newPassword').value;
+  if(password.length<6) { message('resetMessage','Пароль должен содержать минимум 6 символов.','error'); return; }
+  const {error}=await supabase.auth.updateUser({password});
+  if(error) { message('resetMessage',error.message,'error'); return; }
+  message('resetMessage','Пароль обновлён. Теперь войди с новым паролем.','success');
+  await supabase.auth.signOut();
+  show('authView'); setMode('login');
+});
 
 async function loadAccount(user) {
   currentUser=user;
@@ -241,6 +271,7 @@ $('logoutButton').addEventListener('click',async()=>{await supabase.auth.signOut
 $('backAccount').addEventListener('click',()=>show('accountView'));
 
 supabase.auth.onAuthStateChange(async(event,session)=>{
+  if(event==='PASSWORD_RECOVERY') { show('resetView'); return; }
   if(event==='SIGNED_IN'&&session?.user&&!currentUser) {
     try { await loadAccount(session.user); } catch(e) { message('authMessage',e.message,'error'); }
   }
