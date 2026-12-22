@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>808 BARBERSHOP</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;padding:20px 16px 60px;background:#000;color:#fff;font:16px/1.45 -apple-system,sans-serif}
+h1{font-size:64px;margin:0;letter-spacing:-3px}h2{font-size:20px;margin:28px 0 8px}
+input,select,button,.btn{width:100%;font-size:16px;padding:14px;margin:5px 0;border-radius:6px;border:1px solid #444;background:#000;color:#fff}
+button,.btn{background:#fff;color:#000;font-weight:600;display:block;text-align:center;text-decoration:none}
+.ghost{background:#000;color:#fff}
+.row{border-bottom:1px solid #333;padding:12px 0}.big{font-size:56px;font-weight:700}small{color:#aaa}
+</style>
+</head>
+<body>
+<h1>808</h1><div>BARBERSHOP</div>
+<main id="app">Загрузка…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Номер WhatsApp и ключ базы
+const KEY = 'sb_publishable_bOcDsDTnaprF6MrBhDP0PA_KaLnRCrJ';
+const WHATSAPP = '77071918517';
+
+const db = supabase.createClient('https://qyrljcrniuqzyrlndxta.supabase.co', KEY);
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const day = d => d ? new Date(d).toLocaleDateString('ru-RU') : '';
+const q = async p => { const {data, error} = await p; if (error) throw error; return data; };
+const email = p => { let d = p.replace(/\D/g,''); if (d.length === 10) d = '7' + d; if (d[0] === '8') d = '7' + d.slice(1);
+  if (d.length !== 11) throw new Error('Введите номер полностью'); return d + '@phone.808barbershop.kz'; };
+const val = id => document.getElementById(id).value.trim();
+const run = async (fn, btn) => { if (btn) btn.disabled = true;
+  try { await fn(); } catch (e) { alert(e.message === 'Invalid login credentials' ? 'Неверный номер или пароль' : e.message); }
+  if (btn) btn.disabled = false; };
+const on = (id, fn) => { const b = document.getElementById(id); b.onclick = () => run(fn, b); };
+const rules = '<h2>Правила</h2><p>Начисляем 10% от оплаты. Бонусами можно закрыть до 50% услуги. Бонусы действуют 6 месяцев.</p>';
+const support = () => `<a class="btn ghost" href="https://wa.me/${WHATSAPP}">Поддержка в WhatsApp</a>`;
+const history = (list, names = {}) => list.map(t => `<div class="row">${t.operation === 'earn' ? '+' : '−'}${t.amount} ${esc(names[t.client_id])}<br>
+<small>${day(t.created_at)}, ${esc(t.description)}${t.operation === 'earn' ? ', действует до ' + day(t.expires_at) : ''}</small></div>`).join('') || '<p>Операций пока нет</p>';
+
+async function render() {
+  const {data:{session}} = await db.auth.getSession();
+  const admin = location.hash === '#admin';
+  if (!session) return login(admin);
+  const isAdmin = await q(db.rpc('is_admin'));
+  if (isAdmin) return adminPanel();
+  if (admin) { app.innerHTML = '<p>У этого аккаунта нет прав администратора.</p><button id="out">Выйти</button>'; return on('out', logout); }
+  return cabinet();
+}
+async function logout() { await db.auth.signOut(); location.hash = ''; await render(); }
+
+function login(admin) {
+  app.innerHTML = `<h2>${admin ? 'Вход администратора' : 'Ваш кабинет'}</h2>
+  ${admin ? '' : '<input id="name" placeholder="Имя (для регистрации)">'}
+  <input id="phone" type="tel" placeholder="+7 700 000 00 00"><input id="pass" type="password" placeholder="Пароль, от 6 символов">
+  <button id="in">Войти</button>
+  ${admin ? '<a class="btn ghost" href="#">Я клиент</a>' : '<button id="up" class="ghost">Зарегистрироваться</button>' + rules + support() + '<p><a href="#admin"><small>Администратору</small></a></p>'}`;
+  on('in', async () => { await q(db.auth.signInWithPassword({email: email(val('phone')), password: val('pass')})); await render(); });
+  if (!admin) on('up', async () => {
+    const name = val('name'); if (!name) throw new Error('Введите имя');
+    const d = await q(db.auth.signUp({email: email(val('phone')), password: val('pass'), options: {data: {name}}}));
+    if (!d.session) throw new Error('Отключите Confirm email в Supabase');
+    await render();
+  });
+}
+
+async function cabinet() {
+  const [me] = await q(db.rpc('client_balances'));
+  if (!me) { app.innerHTML = '<p>Профиль не найден. Напишите в поддержку.</p>' + support() + '<button id="out">Выйти</button>'; return on('out', logout); }
+  const tx = await q(db.from('bonus_transactions').select('*').eq('client_id', me.id).order('created_at', {ascending:false}));
+  app.innerHTML = `<h2>${esc(me.name)}</h2><small>+${esc(me.phone)}</small><div class="big">${me.balance}</div><div>бонусов</div>
+  <button id="ref" class="ghost">Обновить</button><h2>История</h2>${history(tx)}${rules}${support()}<button id="out" class="ghost">Выйти</button>`;
+  on('ref', render); on('out', logout);
+}
+
+async function adminPanel() {
+  const [clients, staff, tx] = await Promise.all([
+    q(db.rpc('client_balances')),
+    q(db.from('staff').select('*').order('full_name')),
+    q(db.from('bonus_transactions').select('*').order('created_at', {ascending:false}).limit(1000))]);
+  const names = Object.fromEntries(clients.map(c => [c.id, c.name]));
+  const sum = op => tx.filter(t => t.operation === op).reduce((a,t) => a + t.amount, 0);
+  app.innerHTML = `<h2>Провести визит</h2>
+  <input id="find" placeholder="Поиск по имени или телефону"><select id="client"></select>
+  <select id="master">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
+  <input id="price" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸">
+  <input id="spend" type="number" inputmode="numeric" placeholder="Списать бонусов (можно 0)">
+  <p id="calc"></p><button id="save">Провести</button>
+  <h2>Клиенты</h2><div id="list"></div>
+  <h2>Статистика</h2><p>Клиентов: ${clients.length}<br>Начислено: ${sum('earn')}<br>Списано: ${sum('spend')}<br>Доступно сейчас: ${clients.reduce((a,c) => a + c.balance, 0)}</p><small>Начислено и списано: по последним 1000 операций</small>
+  <h2>Мастера</h2>${staff.map(s => `<div class="row"><input id="n${s.id}" value="${esc(s.full_name)}"><label><input type="checkbox" id="a${s.id}" ${s.active ? 'checked' : ''} style="width:auto"> работает</label><button id="s${s.id}" class="ghost">Сохранить</button></div>`).join('')}
+  <input id="newm" placeholder="Новый мастер"><button id="addm" class="ghost">Добавить мастера</button>
+  <h2>История операций</h2>${history(tx, names)}
+  <button id="ref">Обновить данные</button><button id="out" class="ghost">Выйти</button>`;
+  const el = id => document.getElementById(id);
+  const filter = () => {
+    const f = val('find').toLowerCase();
+    const found = clients.filter(c => `${c.name} ${c.phone}`.toLowerCase().includes(f));
+    el('client').innerHTML = found.map(c => `<option value="${c.id}">${esc(c.name)}, ${c.balance}</option>`).join('');
+    el('list').innerHTML = found.map(c => `<div class="row">${esc(c.name)}<br><small>${esc(c.phone)}, бонусов: ${c.balance}</small></div>`).join('');
+  };
+  el('find').oninput = filter; filter();
+  el('price').oninput = el('spend').oninput = () => {
+    const p = +val('price'), s = +val('spend');
+    el('calc').textContent = `К оплате: ${p - s} ₸. Начислим: ${Math.max(0, Math.floor((p - s) / 10))}. Максимум списания: ${Math.floor(p / 2)}`;
+  };
+  on('save', async () => {
+    if (!val('client')) throw new Error('Выберите клиента');
+    if (!confirm('Провести визит: ' + el('client').selectedOptions[0].text + '?')) return;
+    await q(db.rpc('admin_visit', {p_client_id: val('client'), p_staff_id: val('master'), p_service_amount: +val('price'), p_bonus_amount: +val('spend')}));
+    await render();
+  });
+  staff.forEach(s => on('s' + s.id, async () => { await q(db.from('staff').update({full_name: val('n' + s.id), active: el('a' + s.id).checked}).eq('id', s.id)); await render(); }));
+  on('addm', async () => { if (!val('newm')) return; await q(db.from('staff').insert({full_name: val('newm'), active: true})); await render(); });
+  on('ref', render); on('out', logout);
+}
+window.onhashchange = () => run(render);
+run(render);
+</script>
+</body>
+</html>
