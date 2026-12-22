@@ -21,7 +21,7 @@ dialog{width:calc(100% - 32px);max-width:500px;max-height:90vh;overflow:auto;bor
 </style>
 </head>
 <body>
-<header><h1>808</h1><div>BARBERSHOP <span style="font-size:11px">v10</span></div></header>
+<header><h1>808</h1><div>BARBERSHOP <span style="font-size:11px">v11</span></div></header>
 <main id="app">Загрузка…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -111,7 +111,7 @@ async function adminPanel() {
   <select id="pmaster">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   <select id="pservice"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
   <input id="pprice" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸"><input id="pspend" type="number" inputmode="numeric" placeholder="Списать бонусов">
-  <p id="pcalc"></p><button id="psave">Списать и провести визит</button><button id="pgift" class="ghost">Подарить 500 за друга</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
+  <p id="pcalc"></p><button id="psave">Списать и сохранить визит</button><button id="pkeep" class="ghost">Не тратить бонусы, сохранить визит</button><button id="pgift" class="ghost">Подарить 500 за друга</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
   <div style="display:flex;gap:8px"><input id="find" placeholder="Поиск по имени или телефону" enterkeyhint="search"><button id="go" aria-label="Найти" style="width:64px;flex:none">🔍</button></div><div id="found"></div><select id="client"></select>
   <select id="master">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   <select id="service"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
@@ -208,13 +208,15 @@ async function adminPanel() {
   el('pspend').oninput = pcalc;
   el('pservice').onchange = () => { el('pprice').value = services.find(x => x.id === val('pservice'))?.price ?? ''; el('pprice').oninput(); };
   el('pclose').onclick = () => el('pop').close();
-  on('psave', async () => {
-    const p = +val('pprice'), s = +val('pspend');
+  const saveVisit = async keep => {
+    const p = +val('pprice'), s = keep ? 0 : +val('pspend');
     if (!(p > 0)) throw new Error('Выберите услугу или впишите стоимость');
     if (s < 0 || s > Math.min(p, balance())) throw new Error('Можно списать не больше ' + Math.min(p, balance()));
     await q(db.rpc('admin_visit', {p_client_id: byQr, p_staff_id: val('pmaster'), p_service_amount: p, p_bonus_amount: s, p_service_name: services.find(x => x.id === val('pservice'))?.name ?? null}));
     el('pop').close(); alert(`Готово. Списано: ${s}. К оплате: ${p - s} ₸`); await render();
-  });
+  };
+  on('psave', () => saveVisit(false));
+  on('pkeep', () => saveVisit(true));
   const gift = async (id, amount) => {
     const c = clients.find(c => c.id === id);
     if (!c) throw new Error('Выберите клиента');
