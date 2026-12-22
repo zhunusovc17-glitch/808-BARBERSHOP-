@@ -14,8 +14,9 @@ button,.btn{background:var(--o);border-color:var(--o);color:#1c1c1c;font-weight:
 button:disabled{opacity:.5}.ghost{background:#fff;color:#1c1c1c}
 .tabs{display:flex;gap:4px;position:sticky;top:0;background:#fff;padding:6px 0}.tabs button{font-size:14px;padding:12px 2px}
 .row{border-bottom:2px solid var(--l);padding:12px 0}.plus{color:var(--g);font-weight:700}small{color:#666}a small{text-decoration:underline}
+.promo{background:var(--g);color:#fff;border-radius:20px;padding:18px;margin:14px 0;text-align:center}.promo b{font-size:20px;display:block}.promo span{font-size:13px}.promo button{background:#fff;border-color:#fff;margin-bottom:0;margin-top:12px}
 .card{background:var(--l);border-radius:20px;padding:18px;text-align:center}.big{font-size:72px;font-weight:800;color:var(--o);line-height:1.1}
-#qr{background:#fff;padding:16px;width:232px;margin:12px auto;border-radius:12px}#qr img,#qr canvas{width:200px;height:200px}
+.qrbox,#qr{background:#fff;padding:16px;width:232px;margin:12px auto;border-radius:12px}.qrbox img,.qrbox canvas,#qr img,#qr canvas{width:200px;height:200px}
 </style>
 </head>
 <body>
@@ -40,7 +41,8 @@ const run = async (fn, btn) => { if (btn) btn.disabled = true;
   try { await fn(); } catch (e) { alert(e.message === 'Invalid login credentials' ? 'Неверный номер или пароль' : e.message); }
   if (btn) btn.disabled = false; };
 const on = (id, fn) => { const b = document.getElementById(id); b.onclick = () => run(fn, b); };
-const rules = '<h2>Правила</h2><p>Начисляем 10% от оплаты. Бонусами можно оплатить услугу полностью. Бонусы действуют 6 месяцев.</p>';
+const promo = '<b>Пригласи друга и получи ещё 500 бонусов</b><span>Приходи на стрижку с другом и получи бонус</span>';
+const rules = '<h2>Правила</h2><p>Начисляем 10% от оплаты. Бонусами можно оплатить услугу полностью. Бонусы действуют 6 месяцев. 500 бонусов за друга начисляются один раз после его первой оплаченной стрижки, если он зарегистрировался по вашей ссылке.</p>';
 const support = () => `<a class="btn ghost" href="https://wa.me/${WHATSAPP}">Поддержка в WhatsApp</a>`;
 const history = (list, names = {}) => list.map(t => `<div class="row"><span class="${t.operation === 'earn' ? 'plus' : ''}">${t.operation === 'earn' ? '+' : '−'}${t.amount} ${esc(names[t.client_id])}</span><br>
 <small>${day(t.created_at)}, ${esc(t.description)}${t.operation === 'earn' ? ', действует до ' + day(t.expires_at) : ''}</small></div>`).join('') || '<p>Операций пока нет</p>';
@@ -57,7 +59,7 @@ async function render() {
 async function logout() { await db.auth.signOut(); location.hash = ''; await render(); }
 
 function login(admin) {
-  app.innerHTML = `<h2>${admin ? 'Вход администратора' : 'Ваш кабинет'}</h2>
+  app.innerHTML = `${admin ? '' : '<div class="promo">' + promo + '</div>'}<h2>${admin ? 'Вход администратора' : 'Ваш кабинет'}</h2>
   ${admin ? '' : '<input id="name" placeholder="Имя (для регистрации)">'}
   <input id="phone" type="tel" placeholder="+7 700 000 00 00"><input id="pass" type="password" placeholder="Пароль, от 6 символов">
   <button id="in">Войти</button>
@@ -65,7 +67,7 @@ function login(admin) {
   on('in', async () => { await q(db.auth.signInWithPassword({email: email(val('phone')), password: val('pass')})); await render(); });
   if (!admin) on('up', async () => {
     const name = val('name'); if (!name) throw new Error('Введите имя');
-    const d = await q(db.auth.signUp({email: email(val('phone')), password: val('pass'), options: {data: {name}}}));
+    const d = await q(db.auth.signUp({email: email(val('phone')), password: val('pass'), options: {data: {name, ref: new URLSearchParams(location.search).get('ref')}}}));
     if (!d.session) throw new Error('Отключите Confirm email в Supabase');
     await render();
   });
@@ -76,8 +78,14 @@ async function cabinet() {
   if (!me) { app.innerHTML = '<p>Профиль не найден. Напишите в поддержку.</p>' + support() + '<button id="out">Выйти</button>'; return on('out', logout); }
   const tx = await q(db.from('bonus_transactions').select('*').eq('client_id', me.id).order('created_at', {ascending:false}));
   app.innerHTML = `<h2>${esc(me.name)}</h2><small>+${esc(me.phone)}</small><div class="card"><div class="big">${me.balance}</div><div>бонусов</div><div id="qr"></div><small>Покажите этот QR на ресепшене</small></div>
+  <div class="promo">${promo}<button id="invite">Пригласить друга</button></div>
   <button id="ref" class="ghost">Обновить</button><h2>История</h2>${history(tx)}${rules}${support()}<button id="out" class="ghost">Выйти</button>`;
   new QRCode(document.getElementById('qr'), {text: location.origin + '/#admin?c=' + me.id, width: 200, height: 200});
+  on('invite', async () => {
+    const url = location.origin + '/?ref=' + me.id;
+    if (navigator.share) { try { await navigator.share({title: '808 BARBERSHOP', text: 'Приходи на стрижку в 808', url}); } catch (e) { if (e.name !== 'AbortError') prompt('Скопируйте ссылку', url); } }
+    else prompt('Скопируйте ссылку', url);
+  });
   on('ref', render); on('out', logout);
 }
 
@@ -106,7 +114,7 @@ async function adminPanel() {
   <section data-t="clients"><h2>Клиенты: ${clients.length}</h2><input id="cfind" placeholder="Поиск по имени или телефону"><div id="list"></div></section>
   <section data-t="stats"><h2>Приходы и расходы</h2><select id="period"><option value="day">Сегодня</option><option value="month">Этот месяц</option><option value="all">Всё время</option></select><div id="report"></div>
   <h2>Добавить расход</h2><input id="etitle" placeholder="На что: аренда, материалы"><input id="esum" type="number" inputmode="numeric" placeholder="Сумма, ₸"><button id="eadd">Добавить расход</button></section>
-  <section data-t="profile"><h2>Профиль</h2><p>${esc(me?.name)}<br><small>+${esc(me?.phone)}, администратор</small></p><p><small>Ссылка для клиентов: ${location.origin}</small></p>
+  <section data-t="profile"><h2>Профиль</h2><p>${esc(me?.name)}<br><small>+${esc(me?.phone)}, администратор</small></p><div class="card"><b>QR для ресепшена</b><div id="deskqr" class="qrbox"></div><small>${location.origin}</small></div>
   <h2>Услуги</h2>${services.map(v => `<div class="row"><input id="vn${v.id}" value="${esc(v.name)}"><input id="vp${v.id}" type="number" inputmode="numeric" value="${v.price}"><label><input type="checkbox" id="va${v.id}" ${v.active ? 'checked' : ''} style="width:auto"> показывать</label><button id="vs${v.id}" class="ghost">Сохранить</button></div>`).join('')}
   <input id="newv" placeholder="Название услуги"><input id="newp" type="number" inputmode="numeric" placeholder="Цена, ₸"><button id="addv" class="ghost">Добавить услугу</button>
   <h2>Мастера</h2>${staff.map(s => `<div class="row"><input id="n${s.id}" value="${esc(s.full_name)}"><label><input type="checkbox" id="a${s.id}" ${s.active ? 'checked' : ''} style="width:auto"> работает</label><button id="s${s.id}" class="ghost">Сохранить</button></div>`).join('')}
@@ -116,6 +124,9 @@ async function adminPanel() {
   <section data-t="profile">
   <button id="ref">Обновить данные</button><button id="out" class="ghost">Выйти</button></section>`;
   const el = id => document.getElementById(id);
+  new QRCode(el('deskqr'), {text: location.origin, width: 200, height: 200});
+  let byQr = null;
+  const balance = () => clients.find(c => c.id === val('client'))?.balance ?? 0;
   const filter = () => {
     const f = val('find').toLowerCase();
     const found = clients.filter(c => `${c.name} ${c.phone}`.toLowerCase().includes(f));
@@ -143,16 +154,20 @@ async function adminPanel() {
   const show = t => { tab = t; app.querySelectorAll('section').forEach(x => x.hidden = x.dataset.t !== t);
     ['visit','clients','stats','profile'].forEach(k => el('tab-' + k).className = k === t ? '' : 'ghost'); };
   ['visit','clients','stats','profile'].forEach(k => el('tab-' + k).onclick = () => show(k)); show(tab);
-  el('price').oninput = el('spend').oninput = () => {
+  const calc = () => {
     const p = +val('price'), s = +val('spend');
-    el('calc').textContent = `К оплате: ${p - s} ₸. Начислим: ${Math.max(0, Math.floor((p - s) / 10))}. Максимум списания: ${Math.min(p, clients.find(c => c.id === val('client'))?.balance ?? 0)}`;
+    el('calc').textContent = `К оплате: ${p - s} ₸. Начислим: ${Math.max(0, Math.floor((p - s) / 10))}. Максимум списания: ${Math.min(p, balance())}`;
+    if (byQr && byQr === val('client')) el('calc').textContent = `Клиент по QR, бонусов: ${balance()}. Списать: ${s}. К оплате: ${p - s} ₸`;
   };
+  el('spend').oninput = calc;
+  el('price').oninput = () => { if (byQr && byQr === val('client')) el('spend').value = Math.max(0, Math.min(+val('price'), balance())); calc(); };
+  el('client').onchange = el('price').oninput;
   el('service').onchange = () => { const v = services.find(x => x.id === val('service')); el('price').value = v ? v.price : ''; el('price').oninput(); };
-  el('useall').onclick = () => { const c = clients.find(c => c.id === val('client')); el('spend').value = Math.min(+val('price'), c?.balance ?? 0); el('price').oninput(); };
+  el('useall').onclick = () => { const c = clients.find(c => c.id === val('client')); el('spend').value = Math.min(+val('price'), c?.balance ?? 0); calc(); };
   const scanned = location.hash.split('c=')[1];
   if (scanned) {
     const c = clients.find(c => c.id === scanned);
-    if (c) { el('find').value = c.phone; filter(); show('visit'); el('calc').textContent = `Клиент по QR: ${c.name}, бонусов: ${c.balance}`; }
+    if (c) { byQr = c.id; el('find').value = c.phone; filter(); show('visit'); el('calc').textContent = `Клиент по QR: ${c.name}, бонусов: ${c.balance}`; }
     window.history.replaceState(null, '', '#admin');
   }
   const serviceData = (n, p) => { if (!val(n) || !(+val(p) > 0)) throw new Error('Впишите название и цену'); return {name: val(n), price: +val(p)}; };
