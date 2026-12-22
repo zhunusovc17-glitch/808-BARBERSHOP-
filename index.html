@@ -24,6 +24,7 @@ button:disabled{opacity:.5}.ghost{background:#fff;color:#1c1c1c}
 <main id="app">Загрузка…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 // Номер WhatsApp и ключ базы
 const KEY = 'sb_publishable_bOcDsDTnaprF6MrBhDP0PA_KaLnRCrJ';
@@ -104,6 +105,7 @@ async function adminPanel() {
   const sum = op => tx.filter(t => t.operation === op).reduce((a,t) => a + t.amount, 0);
   app.innerHTML = `<nav class="tabs">${[['visit','Визит'],['clients','Клиенты'],['stats','Аналитика'],['profile','Профиль']].map(([k,n]) => `<button id="tab-${k}">${n}</button>`).join('')}</nav>
   <section data-t="visit"><h2>Провести визит</h2>
+  <button id="scan">Сканировать QR</button><video id="cam" playsinline muted hidden style="width:100%;border-radius:12px"></video><button id="stop" class="ghost" hidden>Закрыть камеру</button>
   <input id="find" placeholder="Поиск по имени или телефону"><select id="client"></select>
   <select id="master">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   <select id="service"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
@@ -164,12 +166,39 @@ async function adminPanel() {
   el('client').onchange = el('price').oninput;
   el('service').onchange = () => { const v = services.find(x => x.id === val('service')); el('price').value = v ? v.price : ''; el('price').oninput(); };
   el('useall').onclick = () => { const c = clients.find(c => c.id === val('client')); el('spend').value = Math.min(+val('price'), c?.balance ?? 0); calc(); };
+  const pick = id => {
+    const c = clients.find(c => c.id === id);
+    if (!c) return false;
+    byQr = c.id; el('find').value = c.phone; filter(); el('client').value = c.id; show('visit');
+    el('spend').value = ''; if (val('price')) el('price').oninput();
+    else el('calc').textContent = `Клиент по QR: ${c.name}, бонусов: ${c.balance}. Выберите услугу`;
+    return true;
+  };
   const scanned = location.hash.split('c=')[1];
-  if (scanned) {
-    const c = clients.find(c => c.id === scanned);
-    if (c) { byQr = c.id; el('find').value = c.phone; filter(); show('visit'); el('calc').textContent = `Клиент по QR: ${c.name}, бонусов: ${c.balance}`; }
-    window.history.replaceState(null, '', '#admin');
-  }
+  if (scanned) { pick(scanned); window.history.replaceState(null, '', '#admin'); }
+  let stream = null;
+  const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; el('cam').hidden = el('stop').hidden = true; };
+  el('stop').onclick = stopCam;
+  on('scan', async () => {
+    stopCam();
+    const video = el('cam');
+    try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}}); }
+    catch (e) { throw new Error('Нет доступа к камере. Разрешите камеру для сайта в настройках браузера.'); }
+    video.srcObject = stream; video.hidden = el('stop').hidden = false; await video.play();
+    const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {willReadFrequently: true});
+    const tick = () => {
+      if (!stream) return;
+      if (!video.isConnected || tab !== 'visit') return stopCam();
+      if (video.videoWidth) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight; ctx.drawImage(video, 0, 0);
+        const code = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+        const id = code?.data.split('c=')[1];
+        if (id && pick(id)) return stopCam();
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
   const serviceData = (n, p) => { if (!val(n) || !(+val(p) > 0)) throw new Error('Впишите название и цену'); return {name: val(n), price: +val(p)}; };
   services.forEach(v => on('vs' + v.id, async () => { await q(db.from('services').update({...serviceData('vn' + v.id, 'vp' + v.id), active: el('va' + v.id).checked}).eq('id', v.id)); await render(); }));
   on('addv', async () => { await q(db.from('services').insert({...serviceData('newv', 'newp'), active: true})); await render(); });
