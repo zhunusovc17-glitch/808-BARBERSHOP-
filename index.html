@@ -75,20 +75,24 @@ async function cabinet() {
 }
 
 async function adminPanel() {
-  const [clients, staff, tx] = await Promise.all([
+  const [clients, staff, tx, services] = await Promise.all([
     q(db.rpc('client_balances')),
     q(db.from('staff').select('*').order('full_name')),
-    q(db.from('bonus_transactions').select('*').order('created_at', {ascending:false}).limit(1000))]);
+    q(db.from('bonus_transactions').select('*').order('created_at', {ascending:false}).limit(1000)),
+    q(db.from('services').select('*').order('name'))]);
   const names = Object.fromEntries(clients.map(c => [c.id, c.name]));
   const sum = op => tx.filter(t => t.operation === op).reduce((a,t) => a + t.amount, 0);
   app.innerHTML = `<h2>Провести визит</h2>
   <input id="find" placeholder="Поиск по имени или телефону"><select id="client"></select>
   <select id="master">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
+  <select id="service"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
   <input id="price" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸">
   <input id="spend" type="number" inputmode="numeric" placeholder="Списать бонусов (можно 0)">
   <p id="calc"></p><button id="save">Провести</button>
   <h2>Клиенты</h2><div id="list"></div>
   <h2>Статистика</h2><p>Клиентов: ${clients.length}<br>Начислено: ${sum('earn')}<br>Списано: ${sum('spend')}<br>Доступно сейчас: ${clients.reduce((a,c) => a + c.balance, 0)}</p><small>Начислено и списано: по последним 1000 операций</small>
+  <h2>Услуги</h2>${services.map(v => `<div class="row"><input id="vn${v.id}" value="${esc(v.name)}"><input id="vp${v.id}" type="number" inputmode="numeric" value="${v.price}"><label><input type="checkbox" id="va${v.id}" ${v.active ? 'checked' : ''} style="width:auto"> показывать</label><button id="vs${v.id}" class="ghost">Сохранить</button></div>`).join('')}
+  <input id="newv" placeholder="Название услуги"><input id="newp" type="number" inputmode="numeric" placeholder="Цена, ₸"><button id="addv" class="ghost">Добавить услугу</button>
   <h2>Мастера</h2>${staff.map(s => `<div class="row"><input id="n${s.id}" value="${esc(s.full_name)}"><label><input type="checkbox" id="a${s.id}" ${s.active ? 'checked' : ''} style="width:auto"> работает</label><button id="s${s.id}" class="ghost">Сохранить</button></div>`).join('')}
   <input id="newm" placeholder="Новый мастер"><button id="addm" class="ghost">Добавить мастера</button>
   <h2>История операций</h2>${history(tx, names)}
@@ -105,10 +109,14 @@ async function adminPanel() {
     const p = +val('price'), s = +val('spend');
     el('calc').textContent = `К оплате: ${p - s} ₸. Начислим: ${Math.max(0, Math.floor((p - s) / 10))}. Максимум списания: ${Math.floor(p / 2)}`;
   };
+  el('service').onchange = () => { const v = services.find(x => x.id === val('service')); el('price').value = v ? v.price : ''; el('price').oninput(); };
+  const serviceData = (n, p) => { if (!val(n) || !(+val(p) > 0)) throw new Error('Впишите название и цену'); return {name: val(n), price: +val(p)}; };
+  services.forEach(v => on('vs' + v.id, async () => { await q(db.from('services').update({...serviceData('vn' + v.id, 'vp' + v.id), active: el('va' + v.id).checked}).eq('id', v.id)); await render(); }));
+  on('addv', async () => { await q(db.from('services').insert({...serviceData('newv', 'newp'), active: true})); await render(); });
   on('save', async () => {
     if (!val('client')) throw new Error('Выберите клиента');
     if (!confirm('Провести визит: ' + el('client').selectedOptions[0].text + '?')) return;
-    await q(db.rpc('admin_visit', {p_client_id: val('client'), p_staff_id: val('master'), p_service_amount: +val('price'), p_bonus_amount: +val('spend')}));
+    await q(db.rpc('admin_visit', {p_client_id: val('client'), p_staff_id: val('master'), p_service_amount: +val('price'), p_bonus_amount: +val('spend'), p_service_name: services.find(x => x.id === val('service'))?.name ?? null}));
     await render();
   });
   staff.forEach(s => on('s' + s.id, async () => { await q(db.from('staff').update({full_name: val('n' + s.id), active: el('a' + s.id).checked}).eq('id', s.id)); await render(); }));
