@@ -21,7 +21,7 @@ dialog{width:calc(100% - 32px);max-width:500px;max-height:90vh;overflow:auto;bor
 </style>
 </head>
 <body>
-<header><h1>808</h1><div>BARBERSHOP</div></header>
+<header><h1>808</h1><div>BARBERSHOP <span style="font-size:11px">v7</span></div></header>
 <main id="app">Загрузка…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -105,12 +105,13 @@ async function adminPanel() {
   const names = Object.fromEntries(clients.map(c => [c.id, c.name]));
   const sum = op => tx.filter(t => t.operation === op).reduce((a,t) => a + t.amount, 0);
   app.innerHTML = `<nav class="tabs">${[['visit','Визит'],['clients','Клиенты'],['stats','Аналитика'],['profile','Профиль']].map(([k,n]) => `<button id="tab-${k}">${n}</button>`).join('')}</nav>
-  <section data-t="visit"><h2>Провести визит</h2>
+  <section data-t="visit"><button id="gopen">Бонусы за друга</button><dialog id="gpop"><h2 style="margin-top:0">Бонусы за друга</h2><input id="gfind" type="tel" placeholder="Поиск по номеру телефона"><div id="glist"></div><button id="gclose" class="ghost">Закрыть</button></dialog>
+  <h2>Провести визит</h2>
   <button id="scan">Сканировать QR</button><video id="cam" playsinline muted hidden style="width:100%;border-radius:12px"></video><p id="scanmsg"></p><dialog id="pop"><h2 id="pname" style="margin-top:0"></h2><p id="pphone"></p><div class="card"><div class="big" id="pbal"></div>бонусов</div>
   <select id="pmaster">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   <select id="pservice"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
   <input id="pprice" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸"><input id="pspend" type="number" inputmode="numeric" placeholder="Списать бонусов">
-  <p id="pcalc"></p><button id="psave">Списать и провести визит</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
+  <p id="pcalc"></p><button id="psave">Списать и провести визит</button><button id="pgift" class="ghost">Подарить 500 за друга</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
   <input id="find" placeholder="Поиск по имени или телефону"><select id="client"></select>
   <select id="master">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   <select id="service"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
@@ -195,6 +196,23 @@ async function adminPanel() {
     await q(db.rpc('admin_visit', {p_client_id: byQr, p_staff_id: val('pmaster'), p_service_amount: p, p_bonus_amount: s, p_service_name: services.find(x => x.id === val('pservice'))?.name ?? null}));
     el('pop').close(); alert(`Готово. Списано: ${s}. К оплате: ${p - s} ₸`); await render();
   });
+  const gift = async (id, amount) => {
+    const c = clients.find(c => c.id === id);
+    if (!c) throw new Error('Выберите клиента');
+    if (!confirm(`Отправить ${amount} бонусов: ${c.name}?`)) return;
+    await q(db.rpc('admin_gift_bonus', {p_client_id: id, p_amount: amount}));
+    el('pop').close(); el('gpop').close(); alert('Бонусы отправлены'); await render();
+  };
+  const glist = () => {
+    let d = val('gfind').replace(/\D/g,''); if (d[0] === '8') d = '7' + d.slice(1);
+    const found = clients.filter(c => c.phone.includes(d));
+    el('glist').innerHTML = found.map(c => `<div class="row">${esc(c.name)}<br><small>+${esc(c.phone)}, бонусов: ${c.balance}</small><button data-gift="${c.id}">Начислить 500</button></div>`).join('') || '<p>Клиент не найден</p>';
+    el('glist').querySelectorAll('[data-gift]').forEach(b => b.onclick = () => run(() => gift(b.dataset.gift, 500), b));
+  };
+  el('gfind').oninput = glist;
+  el('gopen').onclick = () => { el('gfind').value = ''; glist(); el('gpop').showModal(); };
+  el('gclose').onclick = () => el('gpop').close();
+  on('pgift', () => gift(byQr, 500));
   const scanned = location.hash.split('c=')[1];
   if (scanned) { pick(scanned); window.history.replaceState(null, '', '#admin'); }
   let stream = null;
