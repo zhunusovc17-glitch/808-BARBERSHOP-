@@ -21,7 +21,7 @@ dialog{width:calc(100% - 32px);max-width:500px;max-height:90vh;overflow:auto;bor
 </style>
 </head>
 <body>
-<header><h1>808</h1><div>BARBERSHOP <span style="font-size:11px">v7</span></div></header>
+<header><h1>808</h1><div>BARBERSHOP <span style="font-size:11px">v8</span></div></header>
 <main id="app">Загрузка…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -117,7 +117,7 @@ async function adminPanel() {
   <select id="service"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
   <input id="price" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸">
   <input id="spend" type="number" inputmode="numeric" placeholder="Списать бонусов (можно 0)">
-  <button id="useall" class="ghost">Списать все бонусы</button><p id="calc"></p><button id="save">Провести</button>
+  <button id="useall" class="ghost">Списать все бонусы</button><p id="calc"></p><button id="save">Сохранить визит</button>
   </section>
   <section data-t="clients"><h2>Клиенты: ${clients.length}</h2><input id="cfind" placeholder="Поиск по имени или телефону"><div id="list"></div></section>
   <section data-t="stats"><h2>Приходы и расходы</h2><select id="period"><option value="day">Сегодня</option><option value="month">Этот месяц</option><option value="all">Всё время</option></select><div id="report"></div>
