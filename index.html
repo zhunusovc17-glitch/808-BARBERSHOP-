@@ -4,19 +4,25 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>808 BARBERSHOP</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0 auto;max-width:560px;padding:20px 16px 60px;background:#000;color:#fff;font:16px/1.45 -apple-system,sans-serif}
-h1{font-size:64px;margin:0;letter-spacing:-3px}h2{font-size:20px;margin:28px 0 8px}
-input,select,button,.btn{width:100%;font-size:16px;padding:14px;margin:5px 0;border-radius:6px;border:1px solid #444;background:#000;color:#fff}
-button,.btn{background:#fff;color:#000;font-weight:600;display:block;text-align:center;text-decoration:none}
-.ghost{background:#000;color:#fff}
-.tabs{display:flex;gap:4px;position:sticky;top:0;background:#000;padding:6px 0}.tabs button{font-size:14px;padding:12px 2px}.row{border-bottom:1px solid #333;padding:12px 0}.big{font-size:56px;font-weight:700}small{color:#aaa}
+:root{color-scheme:light;--o:#ff6a00;--g:#1f9d55;--l:#fff3ea}*{box-sizing:border-box}
+body{margin:0 auto;max-width:560px;padding:0 16px 60px;background:#fff;color:#1c1c1c;font:16px/1.45 -apple-system,sans-serif}
+header{background:var(--o);color:#fff;margin:0 -16px 16px;padding:22px 20px;border-bottom:8px solid var(--g);border-radius:0 0 28px 28px}
+h1{font-size:72px;line-height:1;margin:0;letter-spacing:-3px}header div{font-weight:700}h2{font-size:21px;margin:28px 0 8px}
+input,select,button,.btn{width:100%;font-size:16px;padding:14px;margin:5px 0;border-radius:12px;border:2px solid #ffd2b0;background:#fff;color:#1c1c1c}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--g)}
+button,.btn{background:var(--o);border-color:var(--o);color:#1c1c1c;font-weight:700;display:block;text-align:center;text-decoration:none}
+button:disabled{opacity:.5}.ghost{background:#fff;color:#1c1c1c}
+.tabs{display:flex;gap:4px;position:sticky;top:0;background:#fff;padding:6px 0}.tabs button{font-size:14px;padding:12px 2px}
+.row{border-bottom:2px solid var(--l);padding:12px 0}.plus{color:var(--g);font-weight:700}small{color:#666}a small{text-decoration:underline}
+.card{background:var(--l);border-radius:20px;padding:18px;text-align:center}.big{font-size:72px;font-weight:800;color:var(--o);line-height:1.1}
+#qr{background:#fff;padding:16px;width:232px;margin:12px auto;border-radius:12px}#qr img,#qr canvas{width:200px;height:200px}
 </style>
 </head>
 <body>
-<h1>808</h1><div>BARBERSHOP</div>
+<header><h1>808</h1><div>BARBERSHOP</div></header>
 <main id="app">Загрузка…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // Номер WhatsApp и ключ базы
 const KEY = 'sb_publishable_bOcDsDTnaprF6MrBhDP0PA_KaLnRCrJ';
@@ -34,14 +40,14 @@ const run = async (fn, btn) => { if (btn) btn.disabled = true;
   try { await fn(); } catch (e) { alert(e.message === 'Invalid login credentials' ? 'Неверный номер или пароль' : e.message); }
   if (btn) btn.disabled = false; };
 const on = (id, fn) => { const b = document.getElementById(id); b.onclick = () => run(fn, b); };
-const rules = '<h2>Правила</h2><p>Начисляем 10% от оплаты. Бонусами можно закрыть до 50% услуги. Бонусы действуют 6 месяцев.</p>';
+const rules = '<h2>Правила</h2><p>Начисляем 10% от оплаты. Бонусами можно оплатить услугу полностью. Бонусы действуют 6 месяцев.</p>';
 const support = () => `<a class="btn ghost" href="https://wa.me/${WHATSAPP}">Поддержка в WhatsApp</a>`;
-const history = (list, names = {}) => list.map(t => `<div class="row">${t.operation === 'earn' ? '+' : '−'}${t.amount} ${esc(names[t.client_id])}<br>
+const history = (list, names = {}) => list.map(t => `<div class="row"><span class="${t.operation === 'earn' ? 'plus' : ''}">${t.operation === 'earn' ? '+' : '−'}${t.amount} ${esc(names[t.client_id])}</span><br>
 <small>${day(t.created_at)}, ${esc(t.description)}${t.operation === 'earn' ? ', действует до ' + day(t.expires_at) : ''}</small></div>`).join('') || '<p>Операций пока нет</p>';
 
 async function render() {
   const {data:{session}} = await db.auth.getSession();
-  const admin = location.hash === '#admin';
+  const admin = location.hash.startsWith('#admin');
   if (!session) return login(admin);
   const isAdmin = await q(db.rpc('is_admin'));
   if (isAdmin) return adminPanel();
@@ -69,8 +75,9 @@ async function cabinet() {
   const [me] = await q(db.rpc('client_balances'));
   if (!me) { app.innerHTML = '<p>Профиль не найден. Напишите в поддержку.</p>' + support() + '<button id="out">Выйти</button>'; return on('out', logout); }
   const tx = await q(db.from('bonus_transactions').select('*').eq('client_id', me.id).order('created_at', {ascending:false}));
-  app.innerHTML = `<h2>${esc(me.name)}</h2><small>+${esc(me.phone)}</small><div class="big">${me.balance}</div><div>бонусов</div>
+  app.innerHTML = `<h2>${esc(me.name)}</h2><small>+${esc(me.phone)}</small><div class="card"><div class="big">${me.balance}</div><div>бонусов</div><div id="qr"></div><small>Покажите этот QR на ресепшене</small></div>
   <button id="ref" class="ghost">Обновить</button><h2>История</h2>${history(tx)}${rules}${support()}<button id="out" class="ghost">Выйти</button>`;
+  new QRCode(document.getElementById('qr'), {text: location.origin + '/#admin?c=' + me.id, width: 200, height: 200});
   on('ref', render); on('out', logout);
 }
 
@@ -94,7 +101,7 @@ async function adminPanel() {
   <select id="service"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
   <input id="price" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸">
   <input id="spend" type="number" inputmode="numeric" placeholder="Списать бонусов (можно 0)">
-  <p id="calc"></p><button id="save">Провести</button>
+  <button id="useall" class="ghost">Списать все бонусы</button><p id="calc"></p><button id="save">Провести</button>
   </section>
   <section data-t="clients"><h2>Клиенты: ${clients.length}</h2><input id="cfind" placeholder="Поиск по имени или телефону"><div id="list"></div></section>
   <section data-t="stats"><h2>Приходы и расходы</h2><select id="period"><option value="day">Сегодня</option><option value="month">Этот месяц</option><option value="all">Всё время</option></select><div id="report"></div>
@@ -138,9 +145,16 @@ async function adminPanel() {
   ['visit','clients','stats','profile'].forEach(k => el('tab-' + k).onclick = () => show(k)); show(tab);
   el('price').oninput = el('spend').oninput = () => {
     const p = +val('price'), s = +val('spend');
-    el('calc').textContent = `К оплате: ${p - s} ₸. Начислим: ${Math.max(0, Math.floor((p - s) / 10))}. Максимум списания: ${Math.floor(p / 2)}`;
+    el('calc').textContent = `К оплате: ${p - s} ₸. Начислим: ${Math.max(0, Math.floor((p - s) / 10))}. Максимум списания: ${Math.min(p, clients.find(c => c.id === val('client'))?.balance ?? 0)}`;
   };
   el('service').onchange = () => { const v = services.find(x => x.id === val('service')); el('price').value = v ? v.price : ''; el('price').oninput(); };
+  el('useall').onclick = () => { const c = clients.find(c => c.id === val('client')); el('spend').value = Math.min(+val('price'), c?.balance ?? 0); el('price').oninput(); };
+  const scanned = location.hash.split('c=')[1];
+  if (scanned) {
+    const c = clients.find(c => c.id === scanned);
+    if (c) { el('find').value = c.phone; filter(); show('visit'); el('calc').textContent = `Клиент по QR: ${c.name}, бонусов: ${c.balance}`; }
+    window.history.replaceState(null, '', '#admin');
+  }
   const serviceData = (n, p) => { if (!val(n) || !(+val(p) > 0)) throw new Error('Впишите название и цену'); return {name: val(n), price: +val(p)}; };
   services.forEach(v => on('vs' + v.id, async () => { await q(db.from('services').update({...serviceData('vn' + v.id, 'vp' + v.id), active: el('va' + v.id).checked}).eq('id', v.id)); await render(); }));
   on('addv', async () => { await q(db.from('services').insert({...serviceData('newv', 'newp'), active: true})); await render(); });
