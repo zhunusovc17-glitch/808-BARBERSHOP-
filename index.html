@@ -15,6 +15,7 @@ button:disabled{opacity:.5}.ghost{background:#fff;color:#1c1c1c}
 .tabs{display:flex;gap:4px;position:sticky;top:0;background:#fff;padding:6px 0}.tabs button{font-size:14px;padding:12px 2px}
 .row{border-bottom:2px solid var(--l);padding:12px 0}.plus{color:var(--g);font-weight:700}small{color:#666}a small{text-decoration:underline}
 .promo{background:var(--g);color:#fff;border-radius:20px;padding:18px;margin:14px 0;text-align:center}.promo b{font-size:20px;display:block}.promo span{font-size:13px}.promo button{background:#fff;border-color:#fff;margin-bottom:0;margin-top:12px}
+dialog{width:calc(100% - 32px);max-width:500px;max-height:90vh;overflow:auto;border:4px solid var(--o);border-radius:20px;padding:18px;color:#1c1c1c;background:#fff}dialog::backdrop{background:rgba(0,0,0,.5)}
 .card{background:var(--l);border-radius:20px;padding:18px;text-align:center}.big{font-size:72px;font-weight:800;color:var(--o);line-height:1.1}
 .qrbox,#qr{background:#fff;padding:16px;width:232px;margin:12px auto;border-radius:12px}.qrbox img,.qrbox canvas,#qr img,#qr canvas{width:200px;height:200px}
 </style>
@@ -81,7 +82,7 @@ async function cabinet() {
   app.innerHTML = `<h2>${esc(me.name)}</h2><small>+${esc(me.phone)}</small><div class="card"><div class="big">${me.balance}</div><div>бонусов</div><div id="qr"></div><small>Покажите этот QR на ресепшене</small></div>
   <div class="promo">${promo}<button id="invite">Пригласить друга</button></div>
   <button id="ref" class="ghost">Обновить</button><h2>История</h2>${history(tx)}${rules}${support()}<button id="out" class="ghost">Выйти</button>`;
-  new QRCode(document.getElementById('qr'), {text: location.origin + '/#admin?c=' + me.id, width: 200, height: 200});
+  new QRCode(document.getElementById('qr'), {text: location.origin + '/#admin?c=' + me.id, width: 600, height: 600, correctLevel: QRCode.CorrectLevel.M});
   on('invite', async () => {
     const url = location.origin + '/?ref=' + me.id;
     if (navigator.share) { try { await navigator.share({title: '808 BARBERSHOP', text: 'Приходи на стрижку в 808', url}); } catch (e) { if (e.name !== 'AbortError') prompt('Скопируйте ссылку', url); } }
@@ -105,7 +106,11 @@ async function adminPanel() {
   const sum = op => tx.filter(t => t.operation === op).reduce((a,t) => a + t.amount, 0);
   app.innerHTML = `<nav class="tabs">${[['visit','Визит'],['clients','Клиенты'],['stats','Аналитика'],['profile','Профиль']].map(([k,n]) => `<button id="tab-${k}">${n}</button>`).join('')}</nav>
   <section data-t="visit"><h2>Провести визит</h2>
-  <button id="scan">Сканировать QR</button><video id="cam" playsinline muted hidden style="width:100%;border-radius:12px"></video><button id="stop" class="ghost" hidden>Закрыть камеру</button>
+  <button id="scan">Сканировать QR</button><video id="cam" playsinline muted hidden style="width:100%;border-radius:12px"></video><p id="scanmsg"></p><dialog id="pop"><h2 id="pname" style="margin-top:0"></h2><p id="pphone"></p><div class="card"><div class="big" id="pbal"></div>бонусов</div>
+  <select id="pmaster">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
+  <select id="pservice"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
+  <input id="pprice" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸"><input id="pspend" type="number" inputmode="numeric" placeholder="Списать бонусов">
+  <p id="pcalc"></p><button id="psave">Списать и провести визит</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
   <input id="find" placeholder="Поиск по имени или телефону"><select id="client"></select>
   <select id="master">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   <select id="service"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
@@ -170,21 +175,39 @@ async function adminPanel() {
     const c = clients.find(c => c.id === id);
     if (!c) return false;
     byQr = c.id; el('find').value = c.phone; filter(); el('client').value = c.id; show('visit');
-    el('spend').value = ''; if (val('price')) el('price').oninput();
-    else el('calc').textContent = `Клиент по QR: ${c.name}, бонусов: ${c.balance}. Выберите услугу`;
+    el('pname').textContent = c.name; el('pphone').textContent = '+' + c.phone; el('pbal').textContent = c.balance;
+    el('pservice').value = el('pprice').value = el('pspend').value = el('pcalc').textContent = '';
+    el('pop').showModal();
     return true;
   };
+  const pcalc = () => {
+    const p = +val('pprice'), s = +val('pspend');
+    el('pcalc').textContent = p ? `К оплате: ${p - s} ₸. Начислим: ${Math.max(0, Math.floor((p - s) / 10))}` : '';
+  };
+  el('pprice').oninput = () => { el('pspend').value = Math.max(0, Math.min(+val('pprice'), balance())); pcalc(); };
+  el('pspend').oninput = pcalc;
+  el('pservice').onchange = () => { el('pprice').value = services.find(x => x.id === val('pservice'))?.price ?? ''; el('pprice').oninput(); };
+  el('pclose').onclick = () => el('pop').close();
+  on('psave', async () => {
+    const p = +val('pprice'), s = +val('pspend');
+    if (!(p > 0)) throw new Error('Выберите услугу или впишите стоимость');
+    if (s < 0 || s > Math.min(p, balance())) throw new Error('Можно списать не больше ' + Math.min(p, balance()));
+    await q(db.rpc('admin_visit', {p_client_id: byQr, p_staff_id: val('pmaster'), p_service_amount: p, p_bonus_amount: s, p_service_name: services.find(x => x.id === val('pservice'))?.name ?? null}));
+    el('pop').close(); alert(`Готово. Списано: ${s}. К оплате: ${p - s} ₸`); await render();
+  });
   const scanned = location.hash.split('c=')[1];
   if (scanned) { pick(scanned); window.history.replaceState(null, '', '#admin'); }
   let stream = null;
   const stopCam = () => { stream?.getTracks().forEach(t => t.stop()); stream = null; el('cam').hidden = el('stop').hidden = true; };
   el('stop').onclick = stopCam;
   on('scan', async () => {
+    if (!window.jsQR) throw new Error('Сканер не загрузился. Проверьте интернет и обновите страницу.');
     stopCam();
     const video = el('cam');
-    try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}}); }
+    try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 1280}, height: {ideal: 720}}}); }
     catch (e) { throw new Error('Нет доступа к камере. Разрешите камеру для сайта в настройках браузера.'); }
     video.srcObject = stream; video.hidden = el('stop').hidden = false; await video.play();
+    el('scanmsg').textContent = 'Камера открыта, ищу QR…';
     const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', {willReadFrequently: true});
     const tick = () => {
       if (!stream) return;
@@ -193,7 +216,8 @@ async function adminPanel() {
         canvas.width = video.videoWidth; canvas.height = video.videoHeight; ctx.drawImage(video, 0, 0);
         const code = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
         const id = code?.data.split('c=')[1];
-        if (id && pick(id)) return stopCam();
+        if (id && pick(id)) { el('scanmsg').textContent = 'QR прочитан'; return stopCam(); }
+        if (code?.data) el('scanmsg').textContent = id ? 'QR прочитан, но такого клиента нет в списке. Нажмите «Обновить данные».' : 'Это не QR клиента: ' + code.data;
       }
       requestAnimationFrame(tick);
     };
