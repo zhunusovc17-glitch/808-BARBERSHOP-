@@ -21,7 +21,7 @@ dialog{width:calc(100% - 32px);max-width:500px;max-height:90vh;overflow:auto;bor
 </style>
 </head>
 <body>
-<header><h1>808</h1><div>BARBERSHOP <span style="font-size:11px">v11</span></div></header>
+<header><h1>808</h1><div>BARBERSHOP <span style="font-size:11px">v12</span></div></header>
 <main id="app">Загрузка…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -33,42 +33,50 @@ const WHATSAPP = '77071918517';
 
 const db = supabase.createClient('https://qyrljcrniuqzyrlndxta.supabase.co', KEY);
 const app = document.getElementById('app');
+let lang = 'ru', adm = false; try { lang = localStorage.getItem('lang') || 'ru'; } catch (e) {}
+const DICT = {"Пригласи друга и получи ещё 500 бонусов": ["Досыңды шақыр да, тағы 500 бонус ал", "邀请朋友，再得500积分"], "Приходи на стрижку с другом и получи бонус": ["Досыңмен бірге шаш қидыруға кел де, бонус ал", "和朋友一起来理发，即可获得积分"], "Правила": ["Ережелер", "规则"], "Начисляем 10% от оплаты. Бонусами можно оплатить услугу полностью. Бонусы действуют 6 месяцев. 500 бонусов за друга начисляются один раз после его первой оплаченной стрижки, если он зарегистрировался по вашей ссылке.": ["Төлемнен 10% бонус беріледі. Қызметті толығымен бонуспен төлеуге болады. Бонустар 6 ай жарамды. Дос үшін 500 бонус ол сіздің сілтемеңізбен тіркелсе, оның алғашқы ақылы шаш қидыруынан кейін бір рет беріледі.", "消费金额的10%返为积分。积分可全额抵扣服务费用，有效期6个月。朋友通过您的链接注册并完成首次付费理发后，您将一次性获得500积分。"], "Поддержка в WhatsApp": ["WhatsApp арқылы қолдау", "WhatsApp 客服"], "Операций пока нет": ["Әзірге операция жоқ", "暂无记录"], "действует до": ["жарамды мерзімі", "有效期至"], "Ваш кабинет": ["Жеке кабинет", "我的账户"], "Имя (для регистрации)": ["Атыңыз (тіркелу үшін)", "姓名（注册时填写）"], "Пароль, от 6 символов": ["Құпиясөз, кемінде 6 таңба", "密码（至少6位）"], "Войти": ["Кіру", "登录"], "Зарегистрироваться": ["Тіркелу", "注册"], "Администратору": ["Әкімшіге", "管理员入口"], "Введите имя": ["Атыңызды жазыңыз", "请输入姓名"], "Введите номер полностью": ["Нөмірді толық жазыңыз", "请输入完整的手机号"], "Неверный номер или пароль": ["Нөмір немесе құпиясөз қате", "手机号或密码错误"], "Профиль не найден. Напишите в поддержку.": ["Профиль табылмады. Қолдау қызметіне жазыңыз.", "未找到账户，请联系客服。"], "Выйти": ["Шығу", "退出登录"], "бонусов": ["бонус", "积分"], "Покажите этот QR на ресепшене": ["Бұл QR-кодты ресепшенде көрсетіңіз", "请在前台出示此二维码"], "Пригласить друга": ["Досты шақыру", "邀请朋友"], "Обновить": ["Жаңарту", "刷新"], "История": ["Тарих", "记录"], "Приходи на стрижку в 808": ["808-ге шаш қидыруға кел", "来808理发吧"], "Скопируйте ссылку": ["Сілтемені көшіріңіз", "请复制链接"], "Бонус за приглашённого друга": ["Шақырылған дос үшін бонус", "邀请朋友奖励"], "Бонус за друга": ["Дос үшін бонус", "朋友奖励"]};
+const T = x => adm ? x : DICT[x]?.[lang === 'kk' ? 0 : lang === 'zh' ? 1 : -1] ?? x;
+const langs = () => `<div style="display:flex;gap:6px">${[['ru','Русский'],['kk','Қазақша'],['zh','中文']].map(([k,n]) => `<button data-lang="${k}" class="${k === lang ? '' : 'ghost'}">${n}</button>`).join('')}</div>`;
+const bindLangs = () => app.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('lang', lang); } catch (e) {} render(); });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const day = d => d ? new Date(d).toLocaleDateString('ru-RU') : '';
+const day = d => d ? new Date(d).toLocaleDateString(adm ? 'ru-RU' : {ru:'ru-RU', kk:'kk-KZ', zh:'zh-CN'}[lang]) : '';
 const q = async p => { const {data, error} = await p; if (error) throw error; return data; };
 const email = p => { let d = p.replace(/\D/g,''); if (d.length === 10) d = '7' + d; if (d[0] === '8') d = '7' + d.slice(1);
-  if (d.length !== 11) throw new Error('Введите номер полностью'); return d + '@phone.808barbershop.kz'; };
+  if (d.length !== 11) throw new Error(T('Введите номер полностью')); return d + '@phone.808barbershop.kz'; };
 const val = id => document.getElementById(id).value.trim();
 const run = async (fn, btn) => { if (btn) btn.disabled = true;
-  try { await fn(); } catch (e) { alert(e.message === 'Invalid login credentials' ? 'Неверный номер или пароль' : e.message); }
+  try { await fn(); } catch (e) { alert(e.message === 'Invalid login credentials' ? T('Неверный номер или пароль') : e.message); }
   if (btn) btn.disabled = false; };
 const on = (id, fn) => { const b = document.getElementById(id); b.onclick = () => run(fn, b); };
-const promo = '<b>Пригласи друга и получи ещё 500 бонусов</b><span>Приходи на стрижку с другом и получи бонус</span>';
-const rules = '<h2>Правила</h2><p>Начисляем 10% от оплаты. Бонусами можно оплатить услугу полностью. Бонусы действуют 6 месяцев. 500 бонусов за друга начисляются один раз после его первой оплаченной стрижки, если он зарегистрировался по вашей ссылке.</p>';
-const support = () => `<a class="btn ghost" href="https://wa.me/${WHATSAPP}">Поддержка в WhatsApp</a>`;
+const promo = () => `<b>${T('Пригласи друга и получи ещё 500 бонусов')}</b><span>${T('Приходи на стрижку с другом и получи бонус')}</span>`;
+const rules = () => `<h2>${T('Правила')}</h2><p>${T('Начисляем 10% от оплаты. Бонусами можно оплатить услугу полностью. Бонусы действуют 6 месяцев. 500 бонусов за друга начисляются один раз после его первой оплаченной стрижки, если он зарегистрировался по вашей ссылке.')}</p>`;
+const support = () => `<a class="btn ghost" href="https://wa.me/${WHATSAPP}">${T('Поддержка в WhatsApp')}</a>`;
 const history = (list, names = {}) => list.map(t => `<div class="row"><span class="${t.operation === 'earn' ? 'plus' : ''}">${t.operation === 'earn' ? '+' : '−'}${t.amount} ${esc(names[t.client_id])}</span><br>
-<small>${day(t.created_at)}, ${esc(t.description)}${t.operation === 'earn' ? ', действует до ' + day(t.expires_at) : ''}</small></div>`).join('') || '<p>Операций пока нет</p>';
+<small>${day(t.created_at)}, ${esc(T(t.description))}${t.operation === 'earn' ? ', ' + T('действует до') + ' ' + day(t.expires_at) : ''}</small></div>`).join('') || `<p>${T('Операций пока нет')}</p>`;
 
 async function render() {
   const {data:{session}} = await db.auth.getSession();
   const admin = location.hash.startsWith('#admin');
+  adm = admin;
+  document.documentElement.lang = adm ? 'ru' : lang;
   if (!session) return login(admin);
   const isAdmin = await q(db.rpc('is_admin'));
-  if (isAdmin) return adminPanel();
+  if (isAdmin) { adm = true; return adminPanel(); }
   if (admin) { app.innerHTML = '<p>У этого аккаунта нет прав администратора.</p><button id="out">Выйти</button>'; return on('out', logout); }
   return cabinet();
 }
 async function logout() { await db.auth.signOut(); location.hash = ''; await render(); }
 
 function login(admin) {
-  app.innerHTML = `${admin ? '' : '<div class="promo">' + promo + '</div>'}<h2>${admin ? 'Вход администратора' : 'Ваш кабинет'}</h2>
-  ${admin ? '' : '<input id="name" placeholder="Имя (для регистрации)">'}
-  <input id="phone" type="tel" placeholder="+7 700 000 00 00"><input id="pass" type="password" placeholder="Пароль, от 6 символов">
-  <button id="in">Войти</button>
-  ${admin ? '<a class="btn ghost" href="#">Я клиент</a>' : '<button id="up" class="ghost">Зарегистрироваться</button>' + rules + support() + '<p><a href="#admin"><small>Администратору</small></a></p>'}`;
+  app.innerHTML = `${admin ? '' : langs() + '<div class="promo">' + promo() + '</div>'}<h2>${admin ? 'Вход администратора' : T('Ваш кабинет')}</h2>
+  ${admin ? '' : `<input id="name" placeholder="${T('Имя (для регистрации)')}">`}
+  <input id="phone" type="tel" placeholder="+7 700 000 00 00"><input id="pass" type="password" placeholder="${T('Пароль, от 6 символов')}">
+  <button id="in">${T('Войти')}</button>
+  ${admin ? '<a class="btn ghost" href="#">Я клиент</a>' : `<button id="up" class="ghost">${T('Зарегистрироваться')}</button>` + rules() + support() + `<p><a href="#admin"><small>${T('Администратору')}</small></a></p>`}`;
+  bindLangs();
   on('in', async () => { await q(db.auth.signInWithPassword({email: email(val('phone')), password: val('pass')})); await render(); });
   if (!admin) on('up', async () => {
-    const name = val('name'); if (!name) throw new Error('Введите имя');
+    const name = val('name'); if (!name) throw new Error(T('Введите имя'));
     const d = await q(db.auth.signUp({email: email(val('phone')), password: val('pass'), options: {data: {name, ref: new URLSearchParams(location.search).get('ref')}}}));
     if (!d.session) throw new Error('Отключите Confirm email в Supabase');
     await render();
@@ -77,17 +85,18 @@ function login(admin) {
 
 async function cabinet() {
   const [me] = await q(db.rpc('client_balances'));
-  if (!me) { app.innerHTML = '<p>Профиль не найден. Напишите в поддержку.</p>' + support() + '<button id="out">Выйти</button>'; return on('out', logout); }
+  if (!me) { app.innerHTML = `<p>${T('Профиль не найден. Напишите в поддержку.')}</p>` + support() + `<button id="out">${T('Выйти')}</button>`; return on('out', logout); }
   const tx = await q(db.from('bonus_transactions').select('*').eq('client_id', me.id).order('created_at', {ascending:false}));
-  app.innerHTML = `<h2>${esc(me.name)}</h2><small>+${esc(me.phone)}</small><div class="card"><div class="big">${me.balance}</div><div>бонусов</div><div id="qr"></div><small>Покажите этот QR на ресепшене</small></div>
-  <div class="promo">${promo}<button id="invite">Пригласить друга</button></div>
-  <button id="ref" class="ghost">Обновить</button><h2>История</h2>${history(tx)}${rules}${support()}<button id="out" class="ghost">Выйти</button>`;
+  app.innerHTML = `${langs()}<h2>${esc(me.name)}</h2><small>+${esc(me.phone)}</small><div class="card"><div class="big">${me.balance}</div><div>${T('бонусов')}</div><div id="qr"></div><small>${T('Покажите этот QR на ресепшене')}</small></div>
+  <div class="promo">${promo()}<button id="invite">${T('Пригласить друга')}</button></div>
+  <button id="ref" class="ghost">${T('Обновить')}</button><h2>${T('История')}</h2>${history(tx)}${rules()}${support()}<button id="out" class="ghost">${T('Выйти')}</button>`;
   new QRCode(document.getElementById('qr'), {text: location.origin + '/#admin?c=' + me.id, width: 600, height: 600, correctLevel: QRCode.CorrectLevel.M});
   on('invite', async () => {
     const url = location.origin + '/?ref=' + me.id;
-    if (navigator.share) { try { await navigator.share({title: '808 BARBERSHOP', text: 'Приходи на стрижку в 808', url}); } catch (e) { if (e.name !== 'AbortError') prompt('Скопируйте ссылку', url); } }
-    else prompt('Скопируйте ссылку', url);
+    if (navigator.share) { try { await navigator.share({title: '808 BARBERSHOP', text: T('Приходи на стрижку в 808'), url}); } catch (e) { if (e.name !== 'AbortError') prompt(T('Скопируйте ссылку'), url); } }
+    else prompt(T('Скопируйте ссылку'), url);
   });
+  bindLangs();
   on('ref', render); on('out', logout);
 }
 
