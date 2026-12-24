@@ -113,20 +113,21 @@ async function adminPanel() {
   const me = clients.find(c => c.phone === user.email.split('@')[0]);
   const names = Object.fromEntries(clients.map(c => [c.id, c.name]));
   const sum = op => tx.filter(t => t.operation === op).reduce((a,t) => a + t.amount, 0);
+  const svcBox = id => `<fieldset id="${id}" style="border:0;padding:0;margin:8px 0"><legend>Услуги (можно несколько)</legend>${services.filter(v => v.active).map(v => `<label style="display:flex;gap:10px;align-items:center;padding:8px 0"><input type="checkbox" value="${v.id}" style="width:22px;height:22px;flex:none;margin:0">${esc(v.name)}, ${v.price} ₸</label>`).join('')}</fieldset>`;
   app.innerHTML = `<nav class="tabs">${[['visit','Визит'],['clients','Клиенты'],['stats','Аналитика'],['profile','Профиль']].map(([k,n]) => `<button id="tab-${k}">${n}</button>`).join('')}</nav>
   <section data-t="visit"><button id="gopen">Бонусы за друга</button><dialog id="gpop"><h2 style="margin-top:0">Бонусы за друга</h2><input id="gfind" type="tel" placeholder="Поиск по номеру телефона"><div id="glist"></div><button id="gclose" class="ghost">Закрыть</button></dialog>
   <h2>Провести визит</h2>
   <button id="scan">Сканировать QR</button><video id="cam" playsinline muted hidden style="width:100%;border-radius:12px"></video><p id="scanmsg"></p><dialog id="pop"><h2 id="pname" style="margin-top:0"></h2><p id="pphone"></p><div class="card"><div class="big" id="pbal"></div>бонусов</div>
   <select id="pmaster">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
-  <select id="pservice"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
+  ${svcBox("pservice")}
   <input id="pprice" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸"><input id="pspend" type="number" inputmode="numeric" placeholder="Списать бонусов">
   <p id="pcalc"></p><button id="psave">Списать и сохранить визит</button><button id="pkeep" class="ghost">Не тратить бонусы, сохранить визит</button><button id="pgift" class="ghost">Подарить 500 за друга</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
   <div style="display:flex;gap:8px"><input id="find" placeholder="Поиск по имени или телефону" enterkeyhint="search"><button id="go" aria-label="Найти" style="width:64px;flex:none">🔍</button></div><div id="found"></div><select id="client"></select>
   <select id="master">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
-  <select id="service"><option value="">Услуга не из списка</option>${services.filter(v => v.active).map(v => `<option value="${v.id}">${esc(v.name)}, ${v.price} ₸</option>`).join('')}</select>
+  ${svcBox("service")}
   <input id="price" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸">
   <input id="spend" type="number" inputmode="numeric" placeholder="Списать бонусов (можно 0)">
-  <button id="spendonly" class="ghost">Списать бонусы</button><p id="calc"></p><button id="save">Сохранить визит</button>
+  <div style="display:flex;gap:8px"><button id="spendonly" class="ghost" style="flex:1">Списать бонусы</button><button id="addonly" class="ghost" style="flex:1">Начислить бонусы</button></div><p id="calc"></p><button id="save">Сохранить визит</button>
   </section>
   <section data-t="clients"><h2>Клиенты: ${clients.length}</h2><input id="cfind" placeholder="Поиск по имени или телефону"><div id="list"></div></section>
   <section data-t="stats"><h2>Приходы и расходы</h2><select id="period"><option value="day">Сегодня</option><option value="month">Этот месяц</option><option value="all">Всё время</option></select><div id="report"></div>
@@ -190,7 +191,10 @@ async function adminPanel() {
   el('spend').oninput = calc;
   el('price').oninput = () => { if (byQr && byQr === val('client')) el('spend').value = Math.max(0, Math.min(+val('price'), balance())); calc(); };
   el('client').onchange = el('price').oninput;
-  el('service').onchange = () => { const v = services.find(x => x.id === val('service')); el('price').value = v ? v.price : ''; el('price').oninput(); };
+  const chosen = id => [...el(id).querySelectorAll('input:checked')].map(i => services.find(x => String(x.id) === i.value));
+  const names_of = id => chosen(id).map(v => v.name).join(', ') || null;
+  const total = id => chosen(id).reduce((a, v) => a + +v.price, 0) || '';
+  el('service').onchange = () => { el('price').value = total('service'); el('price').oninput(); };
   on('spendonly', async () => {
     const c = clients.find(c => c.id === val('client')), n = +val('spend');
     if (!c) throw new Error('Выберите клиента');
@@ -205,7 +209,7 @@ async function adminPanel() {
     if (!c) return false;
     byQr = c.id; el('find').value = c.phone; filter(); el('client').value = c.id; show('visit');
     el('pname').textContent = c.name; el('pphone').textContent = '+' + c.phone; el('pbal').textContent = c.balance;
-    el('pservice').value = el('pprice').value = el('pspend').value = el('pcalc').textContent = '';
+    el('pservice').querySelectorAll('input').forEach(i => i.checked = false); el('pprice').value = el('pspend').value = el('pcalc').textContent = '';
     el('pop').showModal();
     return true;
   };
@@ -215,13 +219,13 @@ async function adminPanel() {
   };
   el('pprice').oninput = () => { el('pspend').value = Math.max(0, Math.min(+val('pprice'), balance())); pcalc(); };
   el('pspend').oninput = pcalc;
-  el('pservice').onchange = () => { el('pprice').value = services.find(x => x.id === val('pservice'))?.price ?? ''; el('pprice').oninput(); };
+  el('pservice').onchange = () => { el('pprice').value = total('pservice'); el('pprice').oninput(); };
   el('pclose').onclick = () => el('pop').close();
   const saveVisit = async keep => {
     const p = +val('pprice'), s = keep ? 0 : +val('pspend');
     if (!(p > 0)) throw new Error('Выберите услугу или впишите стоимость');
     if (s < 0 || s > Math.min(p, balance())) throw new Error('Можно списать не больше ' + Math.min(p, balance()));
-    await q(db.rpc('admin_visit', {p_client_id: byQr, p_staff_id: val('pmaster'), p_service_amount: p, p_bonus_amount: s, p_service_name: services.find(x => x.id === val('pservice'))?.name ?? null}));
+    await q(db.rpc('admin_visit', {p_client_id: byQr, p_staff_id: val('pmaster'), p_service_amount: p, p_bonus_amount: s, p_service_name: names_of('pservice')}));
     el('pop').close(); alert(`Готово. Списано: ${s}. К оплате: ${p - s} ₸`); await render();
   };
   on('psave', () => saveVisit(false));
@@ -274,10 +278,19 @@ async function adminPanel() {
   const serviceData = (n, p) => { if (!val(n) || !(+val(p) > 0)) throw new Error('Впишите название и цену'); return {name: val(n), price: +val(p)}; };
   services.forEach(v => on('vs' + v.id, async () => { await q(db.from('services').update({...serviceData('vn' + v.id, 'vp' + v.id), active: el('va' + v.id).checked}).eq('id', v.id)); await render(); }));
   on('addv', async () => { await q(db.from('services').insert({...serviceData('newv', 'newp'), active: true})); await render(); });
+  on('addonly', async () => {
+    const p = +val('price');
+    if (!val('client')) throw new Error('Выберите клиента');
+    if (!(p > 0)) throw new Error('Выберите услуги или впишите стоимость');
+    const n = Math.floor(p / 10);
+    if (!confirm(`Начислить ${n} бонусов за ${p} ₸: ${el('client').selectedOptions[0].text}? Визит сохранится без списания.`)) return;
+    await q(db.rpc('admin_visit', {p_client_id: val('client'), p_staff_id: val('master'), p_service_amount: p, p_bonus_amount: 0, p_service_name: names_of('service')}));
+    alert(`Начислено ${n} бонусов`); await render();
+  });
   on('save', async () => {
     if (!val('client')) throw new Error('Выберите клиента');
     if (!confirm('Провести визит: ' + el('client').selectedOptions[0].text + '?')) return;
-    await q(db.rpc('admin_visit', {p_client_id: val('client'), p_staff_id: val('master'), p_service_amount: +val('price'), p_bonus_amount: +val('spend'), p_service_name: services.find(x => x.id === val('service'))?.name ?? null}));
+    await q(db.rpc('admin_visit', {p_client_id: val('client'), p_staff_id: val('master'), p_service_amount: +val('price'), p_bonus_amount: +val('spend'), p_service_name: names_of('service')}));
     await render();
   });
   staff.forEach(s => on('s' + s.id, async () => { await q(db.from('staff').update({full_name: val('n' + s.id), active: el('a' + s.id).checked}).eq('id', s.id)); await render(); }));
