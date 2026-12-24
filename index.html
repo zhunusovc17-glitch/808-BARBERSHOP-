@@ -124,7 +124,7 @@ async function adminPanel() {
   <select id="pmaster">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   ${svcBox("pservice")}
   <input id="pprice" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸"><input id="pspend" type="number" inputmode="numeric" placeholder="Списать бонусов">
-  <p id="pcalc"></p><button id="psave">Списать и сохранить визит</button><button id="pkeep" class="ghost">Не тратить бонусы, сохранить визит</button><button id="pgift" class="ghost">Подарить 500 за друга</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
+  <p id="pcalc"></p><button id="pspendonly">Списать бонусы без услуги</button><button id="psave">Списать и сохранить визит</button><button id="pkeep" class="ghost">Не тратить бонусы, сохранить визит</button><button id="pgift" class="ghost">Подарить 500 за друга</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
   <div style="display:flex;gap:8px"><input id="find" placeholder="Поиск по имени или телефону" enterkeyhint="search"><button id="go" aria-label="Найти" style="width:64px;flex:none">🔍</button></div><div id="found"></div><select id="client"></select>
   <select id="master">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   ${svcBox("service")}
@@ -232,6 +232,15 @@ async function adminPanel() {
     await q(db.rpc('admin_visit', {p_client_id: byQr, p_staff_id: val('pmaster'), p_service_amount: p, p_bonus_amount: s, p_service_name: names_of('pservice')}));
     el('pop').close(); alert(`Готово. Списано: ${s}. К оплате: ${p - s} ₸`); await render();
   };
+  on('pspendonly', async () => {
+    const c = clients.find(c => c.id === byQr), n = +val('pspend');
+    if (!c) throw new Error('Отсканируйте QR клиента');
+    if (!Number.isInteger(n) || n <= 0) throw new Error('Впишите в поле «Списать бонусов», сколько списать');
+    if (n > c.balance) throw new Error('У клиента только ' + c.balance + ' бонусов');
+    if (!confirm(`Списать ${n} бонусов: ${c.name}? Останется ${c.balance - n}`)) return;
+    await q(db.rpc('admin_redeem_bonus', {p_client_id: c.id, p_service_amount: n, p_bonus_amount: n, p_staff_id: val('pmaster')}));
+    el('pop').close(); alert(`Списано ${n}. Осталось ${c.balance - n}`); await render();
+  });
   on('psave', () => saveVisit(false));
   on('pkeep', () => saveVisit(true));
   const gift = async (id, amount) => {
