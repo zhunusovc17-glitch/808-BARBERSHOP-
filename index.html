@@ -18,6 +18,7 @@ button:disabled{opacity:.5}.ghost{background:#fff;color:#1c1c1c}
 dialog{width:calc(100% - 32px);max-width:500px;max-height:90vh;overflow:auto;border:4px solid var(--o);border-radius:20px;padding:18px;color:#1c1c1c;background:#fff}dialog::backdrop{background:rgba(0,0,0,.5)}
 .card{background:var(--l);border-radius:20px;padding:18px;text-align:center}.big{font-size:72px;font-weight:800;color:var(--o);line-height:1.1}
 .qrbox,#qr{background:#fff;padding:16px;width:232px;margin:12px auto;border-radius:12px}.qrbox img,.qrbox canvas,#qr img,#qr canvas{width:200px;height:200px}
+.svc{margin:5px 0;border:2px solid #ffd2b0;border-radius:12px;background:#fff;color:#1c1c1c;overflow:hidden}.svc summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;font-size:16px;list-style:none;cursor:pointer}.svc summary::-webkit-details-marker{display:none}.svc summary b::after{content:"⌄"}.svc[open] summary b::after{content:"⌃"}.svc label{position:relative;display:block;margin:0}.svc input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0}.svc label span{display:block;padding:12px 14px;border-top:1px solid #ffd2b0;pointer-events:none}.svc input:checked+span{background:var(--o);font-weight:700}.svc label span::before{content:"";display:inline-block;width:18px;margin-right:8px;text-align:center}.svc input:checked+span::before{content:"✓"}
 </style>
 </head>
 <body>
@@ -43,6 +44,8 @@ const day = d => d ? new Date(d).toLocaleDateString(adm ? 'ru-RU' : {ru:'ru-RU',
 const q = async p => { const {data, error} = await p; if (error) throw error; return data; };
 const email = p => { let d = p.replace(/\D/g,''); if (d.length === 10) d = '7' + d; if (d[0] === '8') d = '7' + d.slice(1);
   if (d.length !== 11) throw new Error(T('Введите номер полностью')); return d + '@phone.808barbershop.kz'; };
+const svcTitle = box => { const t = [...box.querySelectorAll('input:checked + span')].map(x => x.textContent.replace(/, [^,]*₸$/, '')); box.querySelector('summary span').textContent = t.join(' + ') || 'Выберите услуги'; };
+document.addEventListener('change', e => { const box = e.target.closest('.svc'); if (box) svcTitle(box); });
 const val = id => document.getElementById(id).value.trim();
 const run = async (fn, btn) => { if (btn) btn.disabled = true;
   try { await fn(); } catch (e) { alert(e.message === 'Invalid login credentials' ? T('Неверный номер или пароль') : e.message); }
@@ -113,7 +116,7 @@ async function adminPanel() {
   const me = clients.find(c => c.phone === user.email.split('@')[0]);
   const names = Object.fromEntries(clients.map(c => [c.id, c.name]));
   const sum = op => tx.filter(t => t.operation === op).reduce((a,t) => a + t.amount, 0);
-  const svcBox = id => `<fieldset id="${id}" style="border:0;padding:0;margin:8px 0"><legend>Услуги (можно несколько)</legend>${services.filter(v => v.active).map(v => `<label style="display:flex;gap:10px;align-items:center;padding:8px 0"><input type="checkbox" value="${v.id}" style="width:22px;height:22px;flex:none;margin:0">${esc(v.name)}, ${v.price} ₸</label>`).join('')}</fieldset>`;
+  const svcBox = id => `<details id="${id}" class="svc"><summary><span>Выберите услуги</span><b></b></summary>${services.filter(v => v.active).map(v => `<label><input type="checkbox" value="${v.id}"><span>${esc(v.name)}, ${v.price} ₸</span></label>`).join('')}</details>`;
   app.innerHTML = `<nav class="tabs">${[['visit','Визит'],['clients','Клиенты'],['stats','Аналитика'],['profile','Профиль']].map(([k,n]) => `<button id="tab-${k}">${n}</button>`).join('')}</nav>
   <section data-t="visit"><button id="gopen">Бонусы за друга</button><dialog id="gpop"><h2 style="margin-top:0">Бонусы за друга</h2><input id="gfind" type="tel" placeholder="Поиск по номеру телефона"><div id="glist"></div><button id="gclose" class="ghost">Закрыть</button></dialog>
   <h2>Провести визит</h2>
@@ -209,7 +212,7 @@ async function adminPanel() {
     if (!c) return false;
     byQr = c.id; el('find').value = c.phone; filter(); el('client').value = c.id; show('visit');
     el('pname').textContent = c.name; el('pphone').textContent = '+' + c.phone; el('pbal').textContent = c.balance;
-    el('pservice').querySelectorAll('input').forEach(i => i.checked = false); el('pprice').value = el('pspend').value = el('pcalc').textContent = '';
+    el('pservice').querySelectorAll('input').forEach(i => i.checked = false); svcTitle(el('pservice')); el('pservice').open = false; el('pprice').value = el('pspend').value = el('pcalc').textContent = '';
     el('pop').showModal();
     return true;
   };
