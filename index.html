@@ -12,13 +12,13 @@ input,select,button,.btn{width:100%;font-size:16px;padding:14px;margin:5px 0;bor
 input:focus,select:focus,button:focus-visible{outline:3px solid var(--g)}
 button,.btn{background:var(--o);border-color:var(--o);color:#1c1c1c;font-weight:700;display:block;text-align:center;text-decoration:none}
 button:disabled{opacity:.5}.ghost{background:#fff;color:#1c1c1c}
-.tabs{display:flex;gap:4px;position:sticky;top:0;background:#fff;padding:6px 0}.tabs button{font-size:14px;padding:12px 2px}
+.tabs{display:flex;gap:4px;position:sticky;top:0;z-index:5;background:#fff;padding:6px 0}.tabs button{font-size:14px;padding:12px 2px}
 .row{border-bottom:2px solid var(--l);padding:12px 0}.plus{color:var(--g);font-weight:700}small{color:#666}a small{text-decoration:underline}
 .promo{background:var(--g);color:#fff;border-radius:20px;padding:18px;margin:14px 0;text-align:center}.promo b{font-size:20px;display:block}.promo span{font-size:13px}.promo button{background:#fff;border-color:#fff;margin-bottom:0;margin-top:12px}
 dialog{width:calc(100% - 32px);max-width:500px;max-height:90vh;overflow:auto;border:4px solid var(--o);border-radius:20px;padding:18px;color:#1c1c1c;background:#fff}dialog::backdrop{background:rgba(0,0,0,.5)}
 .card{background:var(--l);border-radius:20px;padding:18px;text-align:center}.big{font-size:72px;font-weight:800;color:var(--o);line-height:1.1}
 .qrbox,#qr{background:#fff;padding:16px;width:232px;margin:12px auto;border-radius:12px}.qrbox img,.qrbox canvas,#qr img,#qr canvas{width:200px;height:200px}
-.svc{margin:5px 0;border:2px solid #ffd2b0;border-radius:12px;background:#fff;color:#1c1c1c;overflow:hidden}.svc summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;font-size:16px;list-style:none;cursor:pointer}.svc summary::-webkit-details-marker{display:none}.svc summary b::after{content:"⌄"}.svc[open] summary b::after{content:"⌃"}.svc label{position:relative;display:block;margin:0}.svc input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0}.svc label span{display:block;padding:12px 14px;border-top:1px solid #ffd2b0;pointer-events:none}.svc input:checked+span{background:var(--o);font-weight:700}.svc label span::before{content:"";display:inline-block;width:18px;margin-right:8px;text-align:center}.svc input:checked+span::before{content:"✓"}
+.svc{position:relative;isolation:isolate;z-index:0;margin:5px 0;border:2px solid #ffd2b0;border-radius:12px;background:#fff;color:#1c1c1c;overflow:hidden}.svc summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;font-size:16px;list-style:none;cursor:pointer}.svc summary::-webkit-details-marker{display:none}.svc summary b::after{content:"⌄"}.svc[open] summary b::after{content:"⌃"}.svc label{position:relative;display:block;margin:0}.svc input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0}.svc label span{display:block;padding:12px 14px;border-top:1px solid #ffd2b0;pointer-events:none}.svc input:checked+span{background:var(--o);font-weight:700}.svc label span::before{content:"";display:inline-block;width:18px;margin-right:8px;text-align:center}.svc input:checked+span::before{content:"✓"}
 </style>
 </head>
 <body>
@@ -123,13 +123,13 @@ async function adminPanel() {
   <button id="scan">Сканировать QR</button><video id="cam" playsinline muted hidden style="width:100%;border-radius:12px"></video><p id="scanmsg"></p><dialog id="pop"><h2 id="pname" style="margin-top:0"></h2><p id="pphone"></p><div class="card"><div class="big" id="pbal"></div>бонусов</div>
   <select id="pmaster">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   ${svcBox("pservice")}
-  <input id="pprice" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸"><input id="pspend" type="number" inputmode="numeric" placeholder="Списать бонусов">
-  <p id="pcalc"></p><button id="pspendonly">Списать бонусы без услуги</button><button id="psave">Списать и сохранить визит</button><button id="pkeep" class="ghost">Не тратить бонусы, сохранить визит</button><button id="pgift" class="ghost">Подарить 500 за друга</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
+  <input id="pprice" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸"><label style="display:flex;gap:10px;align-items:center;padding:8px 0"><input type="checkbox" id="puse" style="width:24px;height:24px;flex:none;margin:0">Клиент тратит бонусы</label><input id="pspend" type="number" inputmode="numeric" placeholder="Списать бонусов">
+  <p id="pcalc"></p><button id="pspendonly">Списать бонусы без услуги</button><button id="psave">Сохранить визит</button><button id="pgift" class="ghost">Подарить 500 за друга</button><button id="pclose" class="ghost">Закрыть</button></dialog><button id="stop" class="ghost" hidden>Закрыть камеру</button>
   <div style="display:flex;gap:8px"><input id="find" placeholder="Поиск по имени или телефону" enterkeyhint="search"><button id="go" aria-label="Найти" style="width:64px;flex:none">🔍</button></div><div id="found"></div><select id="client"></select>
   <select id="master">${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
   ${svcBox("service")}
   <input id="price" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸">
-  <input id="spend" type="number" inputmode="numeric" placeholder="Списать бонусов (можно 0)">
+  <label style="display:flex;gap:10px;align-items:center;padding:8px 0"><input type="checkbox" id="use" style="width:24px;height:24px;flex:none;margin:0">Клиент тратит бонусы</label><input id="spend" type="number" inputmode="numeric" placeholder="Списать бонусов (можно 0)">
   <input id="welcome" type="number" inputmode="numeric" placeholder="Начислить бонусов (новому клиенту)">
   <div style="display:flex;gap:8px"><button id="spendonly" class="ghost" style="flex:1">Списать бонусы</button><button id="addonly" class="ghost" style="flex:1">Начислить бонусы</button></div><p id="calc"></p><button id="save">Сохранить визит</button>
   </section>
@@ -187,14 +187,13 @@ async function adminPanel() {
   const show = t => { tab = t; app.querySelectorAll('section').forEach(x => x.hidden = x.dataset.t !== t);
     ['visit','clients','stats','profile'].forEach(k => el('tab-' + k).className = k === t ? '' : 'ghost'); };
   ['visit','clients','stats','profile'].forEach(k => el('tab-' + k).onclick = () => show(k)); show(tab);
-  const calc = () => {
-    const p = +val('price'), s = +val('spend');
-    el('calc').textContent = `К оплате: ${p - s} ₸. Начислим: ${Math.max(0, Math.floor((p - s) / 10))}. Максимум списания: ${Math.min(p, balance())}`;
-    if (byQr && byQr === val('client')) el('calc').textContent = `Клиент по QR, бонусов: ${balance()}. Списать: ${s}. К оплате: ${p - s} ₸`;
-  };
-  el('spend').oninput = calc;
-  el('price').oninput = () => { if (byQr && byQr === val('client')) el('spend').value = Math.max(0, Math.min(+val('price'), balance())); calc(); };
-  el('client').onchange = el('price').oninput;
+  const money = (p, sp) => p > 0 ? `<b style="display:block;font-size:26px">К оплате: ${p - sp} ₸</b>Услуги: ${p} ₸. Списываем бонусов: ${sp}. Начислим: ${Math.floor((p - sp) / 10)}` : '';
+  const calc = () => { el('calc').innerHTML = money(+val('price'), Math.max(0, Math.min(+val('spend'), +val('price')))); };
+  const fill = () => { el('spend').value = el('use').checked ? Math.max(0, Math.min(+val('price'), balance())) || '' : ''; calc(); };
+  el('spend').oninput = () => { el('use').checked = +val('spend') > 0; calc(); };
+  el('price').oninput = () => { if (el('use').checked) fill(); else calc(); };
+  el('use').onchange = fill;
+  el('client').onchange = () => { el('use').checked = false; fill(); };
   const chosen = id => [...el(id).querySelectorAll('input:checked')].map(i => services.find(x => String(x.id) === i.value));
   const names_of = id => chosen(id).map(v => v.name).join(', ') || null;
   const total = id => chosen(id).reduce((a, v) => a + +v.price, 0) || '';
@@ -214,19 +213,19 @@ async function adminPanel() {
     byQr = c.id; el('find').value = c.phone; filter(); el('client').value = c.id; show('visit');
     el('pname').textContent = c.name; el('pphone').textContent = '+' + c.phone; el('pbal').textContent = c.balance;
     el('pservice').querySelectorAll('input').forEach(i => i.checked = false); svcTitle(el('pservice')); el('pservice').open = false; el('pprice').value = el('pspend').value = el('pcalc').textContent = '';
+    el('puse').checked = false;
     el('pop').showModal();
     return true;
   };
-  const pcalc = () => {
-    const p = +val('pprice'), s = +val('pspend');
-    el('pcalc').textContent = p ? `К оплате: ${p - s} ₸. Начислим: ${Math.max(0, Math.floor((p - s) / 10))}` : '';
-  };
-  el('pprice').oninput = () => { el('pspend').value = Math.max(0, Math.min(+val('pprice'), balance())); pcalc(); };
-  el('pspend').oninput = pcalc;
+  const pcalc = () => { el('pcalc').innerHTML = money(+val('pprice'), Math.max(0, Math.min(+val('pspend'), +val('pprice')))); };
+  const pfill = () => { el('pspend').value = el('puse').checked ? Math.max(0, Math.min(+val('pprice'), balance())) || '' : ''; pcalc(); };
+  el('pprice').oninput = () => { if (el('puse').checked) pfill(); else pcalc(); };
+  el('pspend').oninput = () => { el('puse').checked = +val('pspend') > 0; pcalc(); };
+  el('puse').onchange = pfill;
   el('pservice').onchange = () => { el('pprice').value = total('pservice'); el('pprice').oninput(); };
   el('pclose').onclick = () => el('pop').close();
-  const saveVisit = async keep => {
-    const p = +val('pprice'), s = keep ? 0 : +val('pspend');
+  const saveVisit = async () => {
+    const p = +val('pprice'), s = +val('pspend');
     if (!(p > 0)) throw new Error('Выберите услугу или впишите стоимость');
     if (s < 0 || s > Math.min(p, balance())) throw new Error('Можно списать не больше ' + Math.min(p, balance()));
     await q(db.rpc('admin_visit', {p_client_id: byQr, p_staff_id: val('pmaster'), p_service_amount: p, p_bonus_amount: s, p_service_name: names_of('pservice')}));
@@ -241,8 +240,7 @@ async function adminPanel() {
     await q(db.rpc('admin_redeem_bonus', {p_client_id: c.id, p_service_amount: n, p_bonus_amount: n, p_staff_id: val('pmaster')}));
     el('pop').close(); alert(`Списано ${n}. Осталось ${c.balance - n}`); await render();
   });
-  on('psave', () => saveVisit(false));
-  on('pkeep', () => saveVisit(true));
+  on('psave', saveVisit);
   const gift = async (id, amount) => {
     const c = clients.find(c => c.id === id);
     if (!c) throw new Error('Выберите клиента');
@@ -301,7 +299,7 @@ async function adminPanel() {
   });
   on('save', async () => {
     if (!val('client')) throw new Error('Выберите клиента');
-    if (!confirm('Провести визит: ' + el('client').selectedOptions[0].text + '?')) return;
+    if (!confirm(`Провести визит: ${el('client').selectedOptions[0].text}? К оплате ${+val('price') - +val('spend')} ₸, списываем ${+val('spend')}`)) return;
     await q(db.rpc('admin_visit', {p_client_id: val('client'), p_staff_id: val('master'), p_service_amount: +val('price'), p_bonus_amount: +val('spend'), p_service_name: names_of('service')}));
     await render();
   });
