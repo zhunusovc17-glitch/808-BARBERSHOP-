@@ -130,6 +130,7 @@ async function adminPanel() {
   ${svcBox("service")}
   <input id="price" type="number" inputmode="numeric" placeholder="Стоимость услуги, ₸">
   <input id="spend" type="number" inputmode="numeric" placeholder="Списать бонусов (можно 0)">
+  <input id="welcome" type="number" inputmode="numeric" placeholder="Начислить бонусов (новому клиенту)">
   <div style="display:flex;gap:8px"><button id="spendonly" class="ghost" style="flex:1">Списать бонусы</button><button id="addonly" class="ghost" style="flex:1">Начислить бонусы</button></div><p id="calc"></p><button id="save">Сохранить визит</button>
   </section>
   <section data-t="clients"><h2>Клиенты: ${clients.length}</h2><input id="cfind" placeholder="Поиск по имени или телефону"><div id="list"></div></section>
@@ -282,12 +283,11 @@ async function adminPanel() {
   services.forEach(v => on('vs' + v.id, async () => { await q(db.from('services').update({...serviceData('vn' + v.id, 'vp' + v.id), active: el('va' + v.id).checked}).eq('id', v.id)); await render(); }));
   on('addv', async () => { await q(db.from('services').insert({...serviceData('newv', 'newp'), active: true})); await render(); });
   on('addonly', async () => {
-    const p = +val('price');
-    if (!val('client')) throw new Error('Выберите клиента');
-    if (!(p > 0)) throw new Error('Выберите услуги или впишите стоимость');
-    const n = Math.floor(p / 10);
-    if (!confirm(`Начислить ${n} бонусов за ${p} ₸: ${el('client').selectedOptions[0].text}? Визит сохранится без списания.`)) return;
-    await q(db.rpc('admin_visit', {p_client_id: val('client'), p_staff_id: val('master'), p_service_amount: p, p_bonus_amount: 0, p_service_name: names_of('service')}));
+    const c = clients.find(c => c.id === val('client')), n = +val('welcome');
+    if (!c) throw new Error('Выберите клиента');
+    if (!Number.isInteger(n) || n < 1 || n > 10000) throw new Error('Впишите, сколько начислить: от 1 до 10000');
+    if (!confirm(`Начислить ${n} бонусов: ${c.name}?`)) return;
+    await q(db.rpc('admin_welcome_bonus', {p_client_id: c.id, p_amount: n}));
     alert(`Начислено ${n} бонусов`); await render();
   });
   on('save', async () => {
