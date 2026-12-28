@@ -22,7 +22,7 @@ dialog{width:calc(100% - 32px);max-width:500px;max-height:90vh;overflow:auto;bor
 </style>
 </head>
 <body>
-<header><h1>808</h1><div>BARBERSHOP <span style="font-size:11px">v13</span></div></header>
+<header><h1>808</h1><div>BARBERSHOP <span style="font-size:11px">v15</span></div></header>
 <main id="app">Загрузка…</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -173,7 +173,8 @@ async function adminPanel() {
       return `<details class="client"><summary>${esc(c.name)}</summary><small>+${esc(c.phone)}</small><br><small>Бонусы</small><div class="bal">${c.balance}</div>
       <b>История посещений: ${v.length}</b>${v.map(x => `<div class="row"><small>${day(x.created_at)}, мастер: ${esc(masters[x.staff_id])}</small><br>${esc(x.service_name)}, ${x.amount} ₸<br><span class="plus">+${Math.floor((x.amount - x.bonus_spent) / 10)}</span>${x.bonus_spent > 0 ? `, списано ${x.bonus_spent}` : ''}</div>`).join('') || '<p>Посещений пока нет</p>'}
       <select>${staff.filter(s => s.active).map(s => `<option value="${s.id}">${esc(s.full_name)}</option>`).join('')}</select>
-      <input type="number" inputmode="numeric" placeholder="Сколько списать"><button data-spend="${c.id}">Списать бонусы</button></details>`; }).join('') || '<p>Клиент не найден</p>';
+      <input type="number" inputmode="numeric" placeholder="Сколько списать"><button data-spend="${c.id}">Списать бонусы</button>
+      <input type="number" inputmode="numeric" placeholder="Сколько добавить" data-add><button class="ghost" data-give="${c.id}">Добавить бонусы</button></details>`; }).join('') || '<p>Клиент не найден</p>';
     el('list').querySelectorAll('[data-spend]').forEach(b => b.onclick = () => run(async () => {
       const c = clients.find(c => c.id === b.dataset.spend), box = b.closest('details'), n = Number(box.querySelector('input').value);
       if (!Number.isInteger(n) || n <= 0) throw new Error('Впишите, сколько бонусов списать');
@@ -181,6 +182,13 @@ async function adminPanel() {
       if (!confirm(`Списать ${n} бонусов: ${c.name}? Останется ${c.balance - n}`)) return;
       await q(db.rpc('admin_redeem_bonus', {p_client_id: c.id, p_service_amount: n, p_bonus_amount: n, p_staff_id: box.querySelector('select').value}));
       alert(`Списано ${n}. Осталось ${c.balance - n}`); await render();
+    }, b));
+    el('list').querySelectorAll('[data-give]').forEach(b => b.onclick = () => run(async () => {
+      const c = clients.find(c => c.id === b.dataset.give), n = Number(b.closest('details').querySelector('[data-add]').value);
+      if (!Number.isSafeInteger(n) || n < 1 || n > 2147483647) throw new Error('Впишите, сколько добавить: целое число больше 0');
+      if (!confirm(`Добавить ${n} бонусов: ${c.name}? Станет ${c.balance + n}`)) return;
+      await q(db.rpc('admin_welcome_bonus', {p_client_id: c.id, p_amount: n}));
+      alert(`Добавлено ${n}. Теперь ${c.balance + n}`); await render();
     }, b));
   };
   el('cfind').oninput = list; list();
@@ -304,7 +312,7 @@ async function adminPanel() {
   on('addonly', async () => {
     const c = clients.find(c => c.id === val('client')), n = +val('welcome');
     if (!c) throw new Error('Выберите клиента');
-    if (!Number.isInteger(n) || n < 1 || n > 10000) throw new Error('Впишите, сколько начислить: от 1 до 10000');
+    if (!Number.isSafeInteger(n) || n < 1 || n > 2147483647) throw new Error('Впишите, сколько начислить: целое число больше 0');
     if (!confirm(`Начислить ${n} бонусов: ${c.name}?`)) return;
     await q(db.rpc('admin_welcome_bonus', {p_client_id: c.id, p_amount: n}));
     alert(`Начислено ${n} бонусов`); await render();
